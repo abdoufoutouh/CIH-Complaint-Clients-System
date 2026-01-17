@@ -1,0 +1,19 @@
+langchain==0.0.184        ///// pip install langchain
+
+fastapi         ////// py -m pip install fastapi uvicorn --no-warn-script-location    checking if exists py -m pip show fastapi
+uvicorn         ///////// py -m pip install "uvicorn[standard]"  --no-warn-script-location  checking if exists py -m uvicorn --version
+python-dotenv   ///////// python -m pip install python-dotenv --no-warn-script-location  checking if exists  python -c "import importlib.metadata as im; print(im.version('python-dotenv'))"
+
+google-generativeai /////////////////// py -m pip install google-generativeai --no-warn-script-location checking if exists 
+streamlit //////////// py -m pip install streamlit
+
+faiss-cpu  ///////// python -m pip install faiss-cpu --no-warn-script-location
+altair     //////////////  py -m pip install altair --no-warn-script-location
+
+sentence-transformers //////////// python -m pip install sentence-transformers --no-warn-script-location
+
+
+pandas  //////////// python -m pip install "pandas==2.2.2" --no-warn-script-location
+scikit-learn /////////// python -m pip install scikit-learn   --no-warn-script-location
+
+.\minio.exe server C:\minio-data 

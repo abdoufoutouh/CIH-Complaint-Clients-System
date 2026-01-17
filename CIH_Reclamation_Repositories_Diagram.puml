@@ -1,0 +1,121 @@
+@startuml CIH_Reclamation_Repositories_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' REPOSITORIES
+' ==========================================
+interface ReclamationRepo {
+    + findAll() : List<Reclamation>
+    + findByAgentId(Long agentId) : List<Reclamation>
+    + findByClientId(Long clientId) : List<Reclamation>
+    + findByEtat(Etat etat) : List<Reclamation>
+    + findByPriorite(Priorite priorite) : List<Reclamation>
+    + findReclamationByCategorie(Categorie categorie) : List<Reclamation>
+    + findByClientIdAndReclamationId(Long clientId, Long reclamationId) : Optional<Reclamation>
+    + findByClientIdAndReclamationIdWithResponse(Long clientId, Long reclamationId) : Optional<Reclamation>
+    + findByDateBetween(Date startDate, Date endDate) : List<Reclamation>
+    + countByAgentIdAndEtat(Long agentId, Etat etat) : Long
+    + findByAgentIdAndEtat(Long agentId, Etat etat) : List<Reclamation>
+    + findActiveReclamationsByClient(Long clientId) : List<Reclamation>
+}
+
+interface ClientRepo {
+    + findByEmail(String email) : Optional<Client>
+    + existsByEmail(String email) : boolean
+    + save(Client client) : Client
+    + findById(Long id) : Optional<Client>
+    + findAll() : List<Client>
+    + findByAdminId(Long adminId) : List<Client>
+    + countByCreatedAtBetween(LocalDateTime start, LocalDateTime end) : Long
+}
+
+interface AgentRepo {
+    + findByEmail(String email) : Optional<Agent>
+    + findByGroupeId(Long groupeId) : List<Agent>
+    + findByDisponibilite(Disponibilite disponibilite) : List<Agent>
+    + findById(Long id) : Optional<Agent>
+    + findAll() : List<Agent>
+    + findByRole(Role role) : List<Agent>
+    + findByMustChangePassword(Boolean mustChangePassword) : List<Agent>
+    + countByDisponibilite(Disponibilite disponibilite) : Long
+}
+
+interface adminrepo {
+    + findFirstByEmail(String email) : Admin
+    + findAllByEmail(String email) : List<Admin>
+    + findById(Long id) : Optional<Admin>
+    + findAll() : List<Admin>
+    + findByRole(Role role) : List<Admin>
+}
+
+interface MessageRepo {
+    + findByReclamationId(Long reclamationId) : List<Message>
+    + findBySenderIdAndSenderType(Long senderId, senderType senderType) : List<Message>
+    + findUnreadByAgent(Long agentId) : List<Message>
+    + findUnreadByClient(Long clientId) : List<Message>
+    + findByReclamationIdOrderByCreatedAtDesc(Long reclamationId) : List<Message>
+    + countUnreadByAgent(Long agentId) : Long
+    + countUnreadByClient(Long clientId) : Long
+    + findByCreatedAtBetween(LocalDateTime start, LocalDateTime end) : List<Message>
+}
+
+interface ReponseRepo {
+    + findByReclamationId(Long reclamationId) : Optional<Reponse>
+    + findByAgentId(Long agentId) : List<Reponse>
+    + findByReclamationIdAndAgentId(Long reclamationId, Long agentId) : Optional<Reponse>
+    + findByIsRead(Boolean isRead) : List<Reponse>
+    + findByCreatedAtBetween(LocalDateTime start, LocalDateTime end) : List<Reponse>
+    + countByAgentId(Long agentId) : Long
+    + countByReclamationId(Long reclamationId) : Long
+}
+
+interface chatbotrepo {
+    + findById(Long id) : Optional<Chatbot>
+    + findAll() : List<Chatbot>
+    + save(Chatbot chatbot) : Chatbot
+}
+
+interface GroupeRepo {
+    + findById(Long id) : Optional<Groupe>
+    + findAll() : List<Groupe>
+    + findByNom(String nom) : Optional<Groupe>
+    + findByDateCreationBetween(Date start, Date end) : List<Groupe>
+    + count() : Long
+}
+
+interface CategoryRepo {
+    + findByGroupeId(Long groupeId) : List<Category>
+    + findByCode(String code) : Optional<Category>
+    + findByActive(Boolean active) : List<Category>
+    + findBySystem(Boolean system) : List<Category>
+    + findByGroupeIdAndActive(Long groupeId, Boolean active) : List<Category>
+    + countByGroupeId(Long groupeId) : Long
+}
+
+interface DailySubmissionCounterRepo {
+    + findByClientIdAndSubmissionDate(Long clientId, LocalDate submissionDate) : Optional<DailySubmissionCounter>
+    + findBySubmissionDate(LocalDate submissionDate) : List<DailySubmissionCounter>
+    + findByClientId(Long clientId) : List<DailySubmissionCounter>
+    + deleteBySubmissionDateBefore(LocalDate date) : void
+    + countBySubmissionDate(LocalDate submissionDate) : Long
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+ReclamationRepo ..> Reclamation : "manages"
+ClientRepo ..> Client : "manages"
+AgentRepo ..> Agent : "manages"
+adminrepo ..> Admin : "manages"
+MessageRepo ..> Message : "manages"
+ReponseRepo ..> Reponse : "manages"
+chatbotrepo ..> Chatbot : "manages"
+GroupeRepo ..> Groupe : "manages"
+CategoryRepo ..> Category : "manages"
+DailySubmissionCounterRepo ..> DailySubmissionCounter : "manages"
+
+@enduml

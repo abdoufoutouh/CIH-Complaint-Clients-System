@@ -1,0 +1,6 @@
+- ne pas modifier les infos de l'agent  done
+- fixing messageries
+- signup                done 
+- clean  sidebar and access chatbot 
+- mail 
+- marquer comme reponse finale (resolue) 

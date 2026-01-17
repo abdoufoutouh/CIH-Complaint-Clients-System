@@ -1,0 +1,154 @@
+@startuml CIH_Reclamation_Controllers_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' CONTROLLERS
+' ==========================================
+class AdminController {
+    - ReclamationService reclamationService
+    - AgentService agentService
+    - PasswordEncoder passwordEncoder
+    - ObjectMapper objectMapper
+    + getDashboardStats() : ResponseEntity<AdminDashboardStatsDTO>
+    + getAgentPerformance() : ResponseEntity<List<AgentPerformanceDTO>>
+    + getAgentStats(Long agentId) : ResponseEntity<AgentStatsDTO>
+    + getMonthlyStats() : ResponseEntity<List<MonthlyStatDTO>>
+    + createAgent(AgentDTO agentDTO) : ResponseEntity<AgentDTO>
+    + updateAgent(Long id, AgentDTO agentDTO) : ResponseEntity<AgentDTO>
+    + deleteAgent(Long id) : ResponseEntity<Void>
+    + getAllAgents() : ResponseEntity<List<AgentDTO>>
+    + getAgentsByGroupe(Long groupeId) : ResponseEntity<List<AgentDTO>>
+    + getGroupes() : ResponseEntity<List<Groupe>>
+    + createGroupe(Groupe groupe) : ResponseEntity<Groupe>
+    + updateGroupe(Long id, Groupe groupe) : ResponseEntity<Groupe>
+    + deleteGroupe(Long id) : ResponseEntity<Void>
+    + getGroupeCategories(Long groupeId) : ResponseEntity<List<Category>>
+}
+
+class ClientController {
+    - ReclamationService reclamationService
+    - ClientRepo clientRepo
+    - JwtUtil jwtUtil
+    - PasswordEncoder passwordEncoder
+    - MinioService minioService
+    + submitReclamation(ReclamationSubmitDTO payload, MultipartFile file) : ResponseEntity<ReclamationnDTO>
+    + getComplaintHistory(Long clientId, Etat status, Date startDate, Date endDate, String search, int page, int size) : ResponseEntity<PaginatedResponseDTO<ComplaintHistoryDTO>>
+    + getReclamationDetails(Long clientId, Long reclamationId) : ResponseEntity<ReclamationWithClientDTO>
+    + getActiveReclamations(Long clientId) : ResponseEntity<List<ReclamationnDTO>>
+    + updateProfile(Long clientId, ClientSignupRequest request) : ResponseEntity<Client>
+    + uploadProfileImage(Long clientId, MultipartFile file) : ResponseEntity<String>
+    + getResponses(Long clientId, boolean includeRead) : ResponseEntity<List<ReclamationResponseDTO>>
+    + getMessages(Long clientId, Long reclamationId) : ResponseEntity<List<MessageViewDTO>>
+    + sendMessage(Long clientId, SendMessageRequest request) : ResponseEntity<Message>
+    + markMessageAsRead(Long clientId, Long messageId) : ResponseEntity<Void>
+}
+
+class AgentController {
+    - ReclamationService reclamationService
+    - AgentService agentService
+    - JwtUtil jwtUtil
+    + getAssignedReclamations(Long agentId) : ResponseEntity<List<ReclamationnDTO>>
+    + getReclamationDetails(Long agentId, Long reclamationId) : ResponseEntity<ReclamationWithClientDTO>
+    + acceptReclamation(Long agentId, Long reclamationId) : ResponseEntity<ReclamationnDTO>
+    + refuseReclamation(Long agentId, Long reclamationId, String message) : ResponseEntity<ReclamationnDTO>
+    + prepareResponse(Long agentId, Long reclamationId, PrepareReponseRequest request) : ResponseEntity<Reponse>
+    + getAgentInbox(Long agentId) : ResponseEntity<List<MessageViewDTO>>
+    + getUnreadMessages(Long agentId) : ResponseEntity<List<MessageViewDTO>>
+    + sendMessage(Long agentId, SendMessageRequest request) : ResponseEntity<Message>
+    + markMessageAsRead(Long agentId, Long messageId) : ResponseEntity<Void>
+    + getMonthlyStats(Long agentId) : ResponseEntity<List<MonthlyStatDTO>>
+    + updatePassword(Long agentId, String newPassword) : ResponseEntity<Void>
+    + getHistorique(Long agentId) : ResponseEntity<List<ReclamationnDTO>>
+}
+
+class AuthController {
+    - CustomUserDetailsService userDetailsService
+    - JwtUtil jwtUtil
+    - PasswordEncoder passwordEncoder
+    - ClientRepo clientRepo
+    + login(LoginRequest request) : ResponseEntity<LoginResponse>
+    + signup(ClientSignupRequest request) : ResponseEntity<Client>
+    + validateToken(String token) : ResponseEntity<Map<String, Object>>
+    + refreshToken(String token) : ResponseEntity<LoginResponse>
+}
+
+class ChatbotController {
+    - ChatbotService chatbotService
+    + chat(ChatRequestDTO request) : ResponseEntity<ChatResponseDTO>
+    + getChatHistory(Long clientId) : ResponseEntity<List<ChatMessageDTO>>
+    + getAvailableCategories() : ResponseEntity<List<Category>>
+}
+
+class MessageController {
+    - ReclamationService reclamationService
+    - JwtUtil jwtUtil
+    + sendMessage(SendMessageRequest request) : ResponseEntity<Message>
+    + getMessages(Long reclamationId, Long requesterId, senderType requesterType) : ResponseEntity<List<MessageViewDTO>>
+    + markAsRead(Long messageId, Long userId, senderType userType) : ResponseEntity<Void>
+    + getAgentInbox(Long agentId) : ResponseEntity<List<MessageViewDTO>>
+    + getUnreadCount(Long userId, senderType userType) : ResponseEntity<Integer>
+}
+
+class FileController {
+    - MinioService minioService
+    + uploadFile(MultipartFile file) : ResponseEntity<String>
+    + downloadFile(String fileName) : ResponseEntity<Resource>
+    + deleteFile(String fileName) : ResponseEntity<Void>
+    + getFileInfo(String fileName) : ResponseEntity<FileInfoDTO>
+}
+
+class GroupeController {
+    - GroupeService groupeService
+    + getAllGroupes() : ResponseEntity<List<Groupe>>
+    + createGroupe(Groupe groupe) : ResponseEntity<Groupe>
+    + updateGroupe(Long id, Groupe groupe) : ResponseEntity<Groupe>
+    + deleteGroupe(Long id) : ResponseEntity<Void>
+    + getGroupeCategories(Long groupeId) : ResponseEntity<List<Category>>
+    + getGroupeAgents(Long groupeId) : ResponseEntity<List<Agent>>
+}
+
+class ReclamationController {
+    - ReclamationService reclamationService
+    + getAllReclamations() : ResponseEntity<List<Reclamation>>
+    + getReclamationById(Long id) : ResponseEntity<Reclamation>
+    + updateReclamation(Long id, UpdateReclamationDTO dto) : ResponseEntity<Reclamation>
+    + deleteReclamation(Long id) : ResponseEntity<Void>
+    + getReclamationsByEtat(Etat etat) : ResponseEntity<List<Reclamation>>
+    + getReclamationsByPriorite(Priorite priorite) : ResponseEntity<List<Reclamation>>
+    + getReclamationsByCategorie(Categorie categorie) : ResponseEntity<List<Reclamation>>
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+AdminController ..> ReclamationService : "uses"
+AdminController ..> AgentService : "uses"
+AdminController ..> GroupeService : "uses"
+
+ClientController ..> ReclamationService : "uses"
+ClientController ..> ClientRepo : "uses"
+ClientController ..> MinioService : "uses"
+
+AgentController ..> ReclamationService : "uses"
+AgentController ..> AgentService : "uses"
+
+AuthController ..> CustomUserDetailsService : "uses"
+AuthController ..> JwtUtil : "uses"
+AuthController ..> ClientRepo : "uses"
+
+ChatbotController ..> ChatbotService : "uses"
+
+MessageController ..> ReclamationService : "uses"
+MessageController ..> JwtUtil : "uses"
+
+FileController ..> MinioService : "uses"
+
+GroupeController ..> GroupeService : "uses"
+
+ReclamationController ..> ReclamationService : "uses"
+
+@enduml

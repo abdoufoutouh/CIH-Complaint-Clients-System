@@ -1,0 +1,136 @@
+@startuml CIH_Reclamation_Architecture_Overview
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' ARCHITECTURE OVERVIEW
+' ==========================================
+package "Frontend (React)" {
+    [Client Dashboard]
+    [Agent Dashboard]
+    [Admin Dashboard]
+    [Authentication]
+    [File Upload]
+}
+
+package "Backend (Spring Boot)" {
+    package "Controllers Layer" {
+        [AdminController]
+        [ClientController]
+        [AgentController]
+        [AuthController]
+        [ChatbotController]
+        [MessageController]
+        [FileController]
+        [GroupeController]
+    }
+    
+    package "Services Layer" {
+        [ReclamationService]
+        [AgentService]
+        [CustomUserDetailsService]
+        [MinioService]
+        [ComplaintRateLimitService]
+        [ChatbotService]
+        [GroupeService]
+    }
+    
+    package "Repositories Layer" {
+        [ReclamationRepo]
+        [ClientRepo]
+        [AgentRepo]
+        [AdminRepo]
+        [MessageRepo]
+        [ReponseRepo]
+        [ChatbotRepo]
+        [GroupeRepo]
+        [CategoryRepo]
+    }
+    
+    package "Models Layer" {
+        [Client]
+        [Admin]
+        [Agent]
+        [Reclamation]
+        [Message]
+        [Reponse]
+        [Chatbot]
+        [Groupe]
+        [Category]
+        [DailySubmissionCounter]
+    }
+}
+
+package "External Services" {
+    [MinIO Storage]
+    [MySQL Database]
+    [Gemini AI]
+    [Email Service]
+}
+
+package "DTOs" {
+    [Request DTOs]
+    [Response DTOs]
+    [View DTOs]
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+[Client Dashboard] --> [ClientController]
+[Agent Dashboard] --> [AgentController]
+[Admin Dashboard] --> [AdminController]
+[Authentication] --> [AuthController]
+[File Upload] --> [FileController]
+
+[AdminController] --> [ReclamationService]
+[AdminController] --> [AgentService]
+[ClientController] --> [ReclamationService]
+[AgentController] --> [ReclamationService]
+[AuthController] --> [CustomUserDetailsService]
+[ChatbotController] --> [ChatbotService]
+[MessageController] --> [ReclamationService]
+[FileController] --> [MinioService]
+[GroupeController] --> [GroupeService]
+
+[ReclamationService] --> [ReclamationRepo]
+[ReclamationService] --> [ClientRepo]
+[ReclamationService] --> [AgentRepo]
+[ReclamationService] --> [MessageRepo]
+[ReclamationService] --> [ReponseRepo]
+[AgentService] --> [AgentRepo]
+[CustomUserDetailsService] --> [ClientRepo]
+[CustomUserDetailsService] --> [AgentRepo]
+[CustomUserDetailsService] --> [AdminRepo]
+[MinioService] --> [MinIO Storage]
+[ChatbotService] --> [Gemini AI]
+[GroupeService] --> [GroupeRepo]
+
+[ReclamationRepo] --> [Reclamation]
+[ClientRepo] --> [Client]
+[AgentRepo] --> [Agent]
+[AdminRepo] --> [Admin]
+[MessageRepo] --> [Message]
+[ReponseRepo] --> [Reponse]
+[ChatbotRepo] --> [Chatbot]
+[GroupeRepo] --> [Groupe]
+[CategoryRepo] --> [Category]
+
+[Reclamation] --> [MySQL Database]
+[Client] --> [MySQL Database]
+[Agent] --> [MySQL Database]
+[Admin] --> [MySQL Database]
+[Message] --> [MySQL Database]
+[Reponse] --> [MySQL Database]
+[Chatbot] --> [MySQL Database]
+[Groupe] --> [MySQL Database]
+[Category] --> [MySQL Database]
+
+[Request DTOs] --> [Controllers Layer]
+[Response DTOs] --> [Controllers Layer]
+[View DTOs] --> [Controllers Layer]
+
+@enduml

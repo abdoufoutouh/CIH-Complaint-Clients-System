@@ -1,0 +1,296 @@
+@startuml CIH_Reclamation_Simple_Class_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 8
+skinparam classFontStyle bold
+
+' ==========================================
+' ENUMS
+' ==========================================
+enum Role {
+    ADMIN
+    AGENT
+    CLIENT
+}
+
+enum Etat {
+    EN_ATTENTE
+    EN_COURS
+    RESOLUE
+    REFUSER
+}
+
+enum Priorite {
+    HAUTE
+    MOYENNE
+    BASSE
+}
+
+enum Disponibilite {
+    DISPONIBLE
+    OCCUPE
+}
+
+enum senderType {
+    CLIENT
+    AGENT
+}
+
+' ==========================================
+' ENTITIES
+' ==========================================
+class Client {
+    - Long id
+    - String nom, prenom, email, password
+    - Role role
+    - List<Reclamation> reclamations
+    - Admin admin
+}
+
+class Admin {
+    - Long id
+    - String nom, prenom, email, password
+    - Role role
+    - List<Client> clients
+}
+
+class Agent {
+    - Long id
+    - String nom, prenom, email, password
+    - Role role
+    - Disponibilite disponibilite
+    - Groupe groupe
+    - List<Reclamation> reclamations
+}
+
+class Groupe {
+    - Long id
+    - String nom
+    - List<Agent> agents
+    - List<Category> categories
+}
+
+class Category {
+    - Long id
+    - String code, label
+    - boolean active
+    - Groupe groupe
+}
+
+class Reclamation {
+    - Long id
+    - Etat etat
+    - String titre, description
+    - Date date
+    - Client client
+    - Agent agent
+    - Chatbot chatbot
+}
+
+class Message {
+    - Long id
+    - Reclamation reclamation
+    - senderType senderType
+    - String subject, body
+    - LocalDateTime createdAt
+}
+
+class Reponse {
+    - Long id
+    - Reclamation reclamation
+    - Agent agent
+    - String subject, description
+    - LocalDateTime createdAt
+}
+
+class Chatbot {
+    - Long id
+    - List<Reclamation> reclamations
+}
+
+' ==========================================
+' DTOs
+' ==========================================
+class ReclamationSubmitDTO {
+    - String titre, description
+    - Long clientId
+}
+
+class ReclamationnDTO {
+    - Long id
+    - String titre, description
+    - Etat etat
+    - Long clientId
+}
+
+class LoginRequest {
+    - String email, password
+}
+
+class LoginResponse {
+    - String token, role
+    - Long userId
+}
+
+' ==========================================
+' REPOSITORIES
+' ==========================================
+interface ReclamationRepo {
+    + findByAgentId(Long) : List<Reclamation>
+    + findByClientId(Long) : List<Reclamation>
+    + findByEtat(Etat) : List<Reclamation>
+}
+
+interface ClientRepo {
+    + findByEmail(String) : Optional<Client>
+    + save(Client) : Client
+}
+
+interface AgentRepo {
+    + findByEmail(String) : Optional<Agent>
+    + findByGroupeId(Long) : List<Agent>
+}
+
+interface MessageRepo {
+    + findByReclamationId(Long) : List<Message>
+}
+
+interface ReponseRepo {
+    + findByReclamationId(Long) : Optional<Reponse>
+}
+
+' ==========================================
+' SERVICES
+' ==========================================
+interface ReclamationService {
+    + getReclamationsByAgent(Long) : List<Reclamation>
+    + getReclamationsByClient(Long) : List<Reclamation>
+    + submitReclamation(ReclamationSubmitDTO) : ReclamationnDTO
+    + acceptReclamation(Long, Long) : Reclamation
+    + refuseReclamation(Long, Long, String) : Reclamation
+}
+
+class ReclamationServiceImpl {
+    - ReclamationRepo reclamationRepo
+    - ClientRepo clientRepo
+    - AgentRepo agentRepo
+    + getReclamationsByAgent(Long) : List<Reclamation>
+    + submitReclamation(ReclamationSubmitDTO) : ReclamationnDTO
+}
+
+interface AgentService {
+    + createAgent(Agent) : Agent
+    + getAllAgents() : List<Agent>
+}
+
+interface CustomUserDetailsService {
+    + loadUserByUsername(String) : UserDetails
+}
+
+interface MinioService {
+    + uploadFile(MultipartFile) : String
+    + deleteFile(String) : void
+}
+
+' ==========================================
+' CONTROLLERS
+' ==========================================
+class AdminController {
+    - ReclamationService reclamationService
+    - AgentService agentService
+    + getDashboardStats() : ResponseEntity<AdminDashboardStatsDTO>
+    + createAgent(AgentDTO) : ResponseEntity<AgentDTO>
+    + getAllAgents() : ResponseEntity<List<AgentDTO>>
+}
+
+class ClientController {
+    - ReclamationService reclamationService
+    - ClientRepo clientRepo
+    + submitReclamation(ReclamationSubmitDTO) : ResponseEntity<ReclamationnDTO>
+    + getComplaintHistory(Long) : ResponseEntity<List<Reclamation>>
+    + getActiveReclamations(Long) : ResponseEntity<List<ReclamationnDTO>>
+}
+
+class AgentController {
+    - ReclamationService reclamationService
+    - AgentService agentService
+    + getAssignedReclamations(Long) : ResponseEntity<List<ReclamationnDTO>>
+    + acceptReclamation(Long, Long) : ResponseEntity<ReclamationnDTO>
+    + refuseReclamation(Long, Long, String) : ResponseEntity<ReclamationnDTO>
+}
+
+class AuthController {
+    - CustomUserDetailsService userDetailsService
+    - JwtUtil jwtUtil
+    + login(LoginRequest) : ResponseEntity<LoginResponse>
+    + signup(ClientSignupRequest) : ResponseEntity<Client>
+}
+
+class ChatbotController {
+    - ChatbotService chatbotService
+    + chat(ChatRequestDTO) : ResponseEntity<ChatResponseDTO>
+}
+
+class MessageController {
+    - ReclamationService reclamationService
+    + sendMessage(SendMessageRequest) : ResponseEntity<Message>
+    + getMessages(Long) : ResponseEntity<List<MessageViewDTO>>
+}
+
+class FileController {
+    - MinioService minioService
+    + uploadFile(MultipartFile) : ResponseEntity<String>
+    + downloadFile(String) : ResponseEntity<Resource>
+}
+
+' ==========================================
+' UTILITY CLASSES
+' ==========================================
+class JwtUtil {
+    - String secretKey
+    + generateToken(UserDetails) : String
+    + validateToken(String, UserDetails) : boolean
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+Client ||--o{ Reclamation : "submits"
+Agent ||--o{ Reclamation : "handles"
+Agent }o--|| Groupe : "belongs to"
+Groupe ||--o{ Category : "contains"
+Admin ||--o{ Client : "manages"
+Reclamation ||--o| Reponse : "has"
+Reclamation ||--o{ Message : "contains"
+Agent ||--o{ Reponse : "creates"
+Chatbot ||--o{ Reclamation : "generates"
+
+ReclamationRepo ..> Reclamation : "manages"
+ClientRepo ..> Client : "manages"
+AgentRepo ..> Agent : "manages"
+MessageRepo ..> Message : "manages"
+ReponseRepo ..> Reponse : "manages"
+
+ReclamationServiceImpl ..|> ReclamationService : "implements"
+ReclamationServiceImpl ..> ReclamationRepo : "uses"
+ReclamationServiceImpl ..> ClientRepo : "uses"
+ReclamationServiceImpl ..> AgentRepo : "uses"
+
+AdminController ..> ReclamationService : "uses"
+AdminController ..> AgentService : "uses"
+ClientController ..> ReclamationService : "uses"
+ClientController ..> ClientRepo : "uses"
+AgentController ..> ReclamationService : "uses"
+AgentController ..> AgentService : "uses"
+AuthController ..> CustomUserDetailsService : "uses"
+AuthController ..> JwtUtil : "uses"
+ChatbotController ..> ChatbotService : "uses"
+MessageController ..> ReclamationService : "uses"
+FileController ..> MinioService : "uses"
+
+ReclamationSubmitDTO ..> Reclamation : "maps to"
+ReclamationnDTO ..> Reclamation : "maps from"
+LoginRequest ..> Client : "maps to"
+
+@enduml

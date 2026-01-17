@@ -1,0 +1,162 @@
+@startuml CIH_Reclamation_Services_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' SERVICES INTERFACES
+' ==========================================
+interface ReclamationService {
+    + getReclamationsByAgent(Long agentId) : List<Reclamation>
+    + getReclamationsByClient(Long clientId) : List<Reclamation>
+    + getReclamationsByEtat(Etat etat) : List<Reclamation>
+    + getReclamationByPriorite(Priorite priorite) : List<Reclamation>
+    + getReclamationWithClient(Long clientId, Long reclamationId) : ReclamationWithClientDTO
+    + getMonthlyResolvedStatsByAgent(Long agentId) : List<MonthlyStatDTO>
+    + getReclamationByCategorie(Categorie categorie) : List<Reclamation>
+    + getHistoriqueParAgent(Long agentId) : List<Reclamation>
+    + getActiveReclamationsByClient(Long clientId) : List<Reclamation>
+    + submitReclamation(ReclamationSubmitDTO payload, MultipartFile file) : ReclamationnDTO
+    + getComplaintHistory(Long clientId, Etat status, Date startDate, Date endDate, String search, int page, int size) : PaginatedResponseDTO<ComplaintHistoryDTO>
+    + refuseReclamation(Long reclamationId, Long agentId, String message) : Reclamation
+    + acceptReclamation(Long reclamationId, Long agentId) : Reclamation
+    + prepareResponse(Long reclamationId, Long agentId, String subject, String description, String attachmentUrl, String attachmentFileName, Boolean isFinal) : Reponse
+    + getResponsesForClient(Long clientId, boolean includeRead) : List<ReclamationResponseDTO>
+    + sendMessage(Long reclamationId, Long senderId, senderType st, String subject, String body, String attachmentUrl, String attachmentFileName) : Message
+    + listMessages(Long reclamationId, Long requesterId, senderType requesterType) : List<MessageViewDTO>
+    + getAgentInbox(Long agentId) : List<MessageViewDTO>
+    + getAgentUnreadMessages(Long agentId) : List<MessageViewDTO>
+    + markMessageAsReadByAgent(Long messageId, Long agentId) : void
+}
+
+interface AgentService {
+    + createAgent(Agent agent) : Agent
+    + updateAgent(Long id, Agent agent) : Agent
+    + deleteAgent(Long id) : void
+    + getAgentById(Long id) : Optional<Agent>
+    + getAllAgents() : List<Agent>
+    + getAgentsByGroupe(Long groupeId) : List<Agent>
+}
+
+interface CustomUserDetailsService {
+    + loadUserByUsername(String email) : UserDetails
+}
+
+interface MinioService {
+    + uploadFile(MultipartFile file) : String
+    + deleteFile(String fileName) : void
+    + getFileUrl(String fileName) : String
+}
+
+interface ComplaintRateLimitService {
+    + canSubmitComplaint(Long clientId) : boolean
+    + incrementSubmissionCount(Long clientId) : void
+    + resetDailyCounters() : void
+}
+
+interface ChatbotService {
+    + processQuestion(String question) : String
+    + getChatHistory(Long clientId) : List<ChatMessageDTO>
+}
+
+interface GroupeService {
+    + createGroupe(Groupe groupe) : Groupe
+    + updateGroupe(Long id, Groupe groupe) : Groupe
+    + deleteGroupe(Long id) : void
+    + getGroupeById(Long id) : Optional<Groupe>
+    + getAllGroupes() : List<Groupe>
+    + getGroupeCategories(Long groupeId) : List<Category>
+}
+
+' ==========================================
+' SERVICE IMPLEMENTATIONS
+' ==========================================
+class ReclamationServiceImpl {
+    - ReclamationRepo reclamationRepo
+    - ClientRepo clientRepo
+    - AgentRepo agentRepo
+    - MessageRepo messageRepo
+    - ReponseRepo reponseRepo
+    - MinioService minioService
+    - Logger logger
+    + getReclamationsByAgent(Long agentId) : List<Reclamation>
+    + getReclamationsByClient(Long clientId) : List<Reclamation>
+    + submitReclamation(ReclamationSubmitDTO payload, MultipartFile file) : ReclamationnDTO
+    + refuseReclamation(Long reclamationId, Long agentId, String message) : Reclamation
+    + acceptReclamation(Long reclamationId, Long agentId) : Reclamation
+    + prepareResponse(Long reclamationId, Long agentId, String subject, String description, String attachmentUrl, String attachmentFileName, Boolean isFinal) : Reponse
+    + sendMessage(Long reclamationId, Long senderId, senderType st, String subject, String body, String attachmentUrl, String attachmentFileName) : Message
+    + listMessages(Long reclamationId, Long requesterId, senderType requesterType) : List<MessageViewDTO>
+}
+
+class AgentServiceImpl {
+    - AgentRepo agentRepo
+    - GroupeRepo groupeRepo
+    - PasswordEncoder passwordEncoder
+    + createAgent(Agent agent) : Agent
+    + updateAgent(Long id, Agent agent) : Agent
+    + deleteAgent(Long id) : void
+    + getAgentById(Long id) : Optional<Agent>
+    + getAllAgents() : List<Agent>
+    + getAgentsByGroupe(Long groupeId) : List<Agent>
+}
+
+class CustomUserDetailsServiceImpl {
+    - ClientRepo clientRepo
+    - AgentRepo agentRepo
+    - adminrepo adminRepo
+    + loadUserByUsername(String email) : UserDetails
+}
+
+class MinioServiceImpl {
+    - MinioClient minioClient
+    - String bucketName
+    + uploadFile(MultipartFile file) : String
+    + deleteFile(String fileName) : void
+    + getFileUrl(String fileName) : String
+}
+
+class ComplaintRateLimitServiceImpl {
+    - DailySubmissionCounterRepo counterRepo
+    - int maxDailySubmissions
+    + canSubmitComplaint(Long clientId) : boolean
+    + incrementSubmissionCount(Long clientId) : void
+    + resetDailyCounters() : void
+}
+
+class ChatbotServiceImpl {
+    - GeminiGenerator geminiGenerator
+    - VectorStore vectorStore
+    - Retriever retriever
+    + processQuestion(String question) : String
+    + getChatHistory(Long clientId) : List<ChatMessageDTO>
+}
+
+class GroupeServiceImpl {
+    - GroupeRepo groupeRepo
+    - CategoryRepo categoryRepo
+    + createGroupe(Groupe groupe) : Groupe
+    + updateGroupe(Long id, Groupe groupe) : Groupe
+    + deleteGroupe(Long id) : void
+    + getGroupeById(Long id) : Optional<Groupe>
+    + getAllGroupes() : List<Groupe>
+    + getGroupeCategories(Long groupeId) : List<Category>
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+ReclamationServiceImpl ..|> ReclamationService : "implements"
+AgentServiceImpl ..|> AgentService : "implements"
+CustomUserDetailsServiceImpl ..|> CustomUserDetailsService : "implements"
+MinioServiceImpl ..|> MinioService : "implements"
+ComplaintRateLimitServiceImpl ..|> ComplaintRateLimitService : "implements"
+ChatbotServiceImpl ..|> ChatbotService : "implements"
+GroupeServiceImpl ..|> GroupeService : "implements"
+
+ReclamationServiceImpl ..> MinioService : "uses"
+ReclamationServiceImpl ..> ComplaintRateLimitService : "uses"
+
+@enduml

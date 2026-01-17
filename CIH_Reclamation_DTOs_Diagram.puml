@@ -1,0 +1,287 @@
+@startuml CIH_Reclamation_DTOs_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' REQUEST DTOs
+' ==========================================
+class ReclamationSubmitDTO {
+    - String titre
+    - String description
+    - Categorie categorie
+    - Long clientId
+    - String lien
+    - Priorite priorite
+}
+
+class ClientSignupRequest {
+    - String nom
+    - String prenom
+    - String email
+    - String password
+    - String telephone
+    - String adresse
+    + getNom() : String
+    + setNom(String nom) : void
+    + getPrenom() : String
+    + setPrenom(String prenom) : void
+    + getEmail() : String
+    + setEmail(String email) : void
+    + getPassword() : String
+    + setPassword(String password) : void
+    + getTelephone() : String
+    + setTelephone(String telephone) : void
+    + getAdresse() : String
+    + setAdresse(String adresse) : void
+}
+
+class ChatRequestDTO {
+    - String question
+}
+
+class LoginRequest {
+    - String email
+    - String password
+}
+
+class PrepareReponseRequest {
+    - String subject
+    - String description
+    - String attachmentUrl
+    - String attachmentFileName
+    - Boolean isFinal
+}
+
+class SendMessageRequest {
+    - Long reclamationId
+    - String subject
+    - String body
+    - String attachmentUrl
+    - String attachmentFileName
+}
+
+class UpdateReclamationDTO {
+    - Etat etat
+    - Priorite priorite
+    - String description
+    - String refusalMessage
+}
+
+' ==========================================
+' RESPONSE DTOs
+' ==========================================
+class ReclamationnDTO {
+    - Long id
+    - String titre
+    - String description
+    - Categorie categorie
+    - Priorite priorite
+    - Etat etat
+    - AgentSummaryDTO agent
+    - Long clientId
+    - String pieceJointe
+    - Date date
+    - String lien
+}
+
+class LoginResponse {
+    - String token
+    - String role
+    - Long userId
+    - String email
+    - String nom
+    - String prenom
+}
+
+class ChatResponseDTO {
+    - String answer
+    - String question
+    - LocalDateTime timestamp
+    - String category
+}
+
+class AgentSummaryDTO {
+    - Long id
+    - String nom
+    - String prenom
+    - String email
+    - Disponibilite disponibilite
+    - Groupe groupe
+}
+
+class ReclamationWithClientDTO {
+    - Long id
+    - String titre
+    - String description
+    - Categorie categorie
+    - Priorite priorite
+    - Etat etat
+    - Date date
+    - Date dateResolution
+    - String pieceJointe
+    - String lien
+    - ClientDTO client
+    - AgentSummaryDTO agent
+    - ReponseViewDTO reponse
+    - List<MessageViewDTO> messages
+}
+
+class ClientDTO {
+    - Long id
+    - String nom
+    - String prenom
+    - String email
+    - String telephone
+    - String adresse
+    - String profile_image_url
+    - LocalDateTime createdAt
+}
+
+class ReponseViewDTO {
+    - Long id
+    - String subject
+    - String description
+    - String attachmentUrl
+    - String attachmentFileName
+    - LocalDateTime createdAt
+    - LocalDateTime updatedAt
+    - Boolean isRead
+    - AgentSummaryDTO agent
+}
+
+class MessageViewDTO {
+    - Long id
+    - String subject
+    - String body
+    - String attachmentUrl
+    - String attachmentFileName
+    - senderType senderType
+    - Long senderId
+    - String senderName
+    - LocalDateTime createdAt
+    - LocalDateTime updatedAt
+    - boolean readByAgent
+    - boolean readByClient
+}
+
+class ComplaintHistoryDTO {
+    - Long id
+    - String titre
+    - String description
+    - Categorie categorie
+    - Priorite priorite
+    - Etat etat
+    - Date date
+    - Date dateResolution
+    - String pieceJointe
+    - AgentSummaryDTO agent
+    - ReponseViewDTO reponse
+}
+
+class PaginatedResponseDTO<T> {
+    - List<T> content
+    - int page
+    - int size
+    - long totalElements
+    - int totalPages
+    - boolean first
+    - boolean last
+    - boolean hasNext
+    - boolean hasPrevious
+}
+
+class MonthlyStatDTO {
+    - String month
+    - Long count
+    - String agentName
+    - Long agentId
+}
+
+class AdminDashboardStatsDTO {
+    - Long totalReclamations
+    - Long pendingReclamations
+    - Long resolvedReclamations
+    - Long refusedReclamations
+    - Long totalAgents
+    - Long availableAgents
+    - Long totalClients
+    - List<MonthlyStatDTO> monthlyStats
+}
+
+class AgentPerformanceDTO {
+    - Long agentId
+    - String agentName
+    - Long totalReclamations
+    - Long resolvedReclamations
+    - Long pendingReclamations
+    - Long refusedReclamations
+    - Double resolutionRate
+    - Double averageResolutionTime
+}
+
+class AgentStatsDTO {
+    - Long agentId
+    - String agentName
+    - Long totalReclamations
+    - Long resolvedReclamations
+    - Long pendingReclamations
+    - Long refusedReclamations
+    - List<MonthlyStatDTO> monthlyStats
+    - Double averageResolutionTime
+    - Disponibilite disponibilite
+}
+
+class ChatMessageDTO {
+    - Long id
+    - String question
+    - String answer
+    - LocalDateTime timestamp
+    - String category
+    - Long clientId
+}
+
+class FileInfoDTO {
+    - String fileName
+    - String fileUrl
+    - Long fileSize
+    - String contentType
+    - LocalDateTime uploadDate
+}
+
+class ReclamationResponseDTO {
+    - Long reclamationId
+    - String titre
+    - String description
+    - Categorie categorie
+    - Priorite priorite
+    - Etat etat
+    - Date date
+    - ReponseViewDTO reponse
+    - List<MessageViewDTO> messages
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+ReclamationSubmitDTO ..> Reclamation : "maps to"
+ReclamationnDTO ..> Reclamation : "maps from"
+ClientSignupRequest ..> Client : "maps to"
+ClientDTO ..> Client : "maps from"
+AgentSummaryDTO ..> Agent : "maps from"
+ReclamationWithClientDTO ..> Reclamation : "maps from"
+ReclamationWithClientDTO ..> ClientDTO : "contains"
+ReclamationWithClientDTO ..> AgentSummaryDTO : "contains"
+ReclamationWithClientDTO ..> ReponseViewDTO : "contains"
+ReclamationWithClientDTO ..> MessageViewDTO : "contains"
+ComplaintHistoryDTO ..> Reclamation : "maps from"
+ComplaintHistoryDTO ..> AgentSummaryDTO : "contains"
+ComplaintHistoryDTO ..> ReponseViewDTO : "contains"
+AdminDashboardStatsDTO ..> MonthlyStatDTO : "contains"
+AgentPerformanceDTO ..> Agent : "maps from"
+AgentStatsDTO ..> Agent : "maps from"
+ChatMessageDTO ..> Chatbot : "maps from"
+
+@enduml

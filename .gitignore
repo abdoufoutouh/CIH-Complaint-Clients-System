@@ -1,0 +1,48 @@
+# === BACKEND (Spring Boot) ===
+/backend/target/
+*.class
+*.jar
+*.war
+*.log
+*.iml
+*.db
+*.h2.db
+*.mv.db
+.settings/
+.project
+.classpath
+*.tmp
+*.bak
+*.swp
+*.properties
+
+# === FRONTEND (React) ===
+/frontend/node_modules/
+/frontend/build/
+/frontend/dist/
+
+
+# === Global Ignore Files ===
+*.log
+*.patch
+*.diff
+*.orig
+*.rej
+*.swo
+*.swp
+*.zip
+*.tmp
+*.dump
+
+# === OS / Editor / IDEs ===
+.DS_Store
+.idea/
+.vscode/
+nbproject/
+thumbs.db
+
+# === Others ===
+*.env
+.env.local
+.env.*.local
+*.lombok

@@ -1,0 +1,1060 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Encodage, langue, mise en page ---
+\usepackage[utf8]{inputenc}
+\usepackage{needspace} % pour réserver de l'espace avant un bloc
+% Pour colonnes p{..} mieux contrôlées
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{eso-pic} % pour placer une image en arrière-plan (bande verte)
+
+
+
+% Colonnes pratiques : gauche (L) et centré (C) avec retour à la ligne
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Un peu plus compact
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+
+\usepackage[T1]{fontenc}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}  % images
+\usepackage{float}     % pour l’option [H]
+\usepackage{placeins}  % pour \FloatBarrier
+\usepackage{caption}   % pour régler la légende
+\captionsetup[figure]{font=small,labelfont=bf,justification=centering}
+\usepackage{fancyhdr}  % en-têtes/pieds personnalisés
+\setlength{\headheight}{14.5pt} % Fix fancyhdr warning
+\usepackage{tabularx}  % tableaux flexibles
+
+\geometry{top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm}
+\onehalfspacing
+\setlength{\parindent}{1cm}
+
+% --- Réduction légère des espaces autour des figures ---
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% --- En-têtes & pagination ---
+\pagestyle{fancy}
+\fancyhf{}                             % reset
+\renewcommand{\headrulewidth}{0.4pt}   % ligne horizontale en haut
+\fancyhead[L]{\nouppercase{\leftmark}} % titre courant uniquement à gauche
+\fancyfoot[R]{\thepage}                % numéro de page en bas à droite
+
+% Pages "plain" (début de chapitre) utilisent le même header
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \fancyhead[L]{\nouppercase{\leftmark}}%
+  \fancyfoot[R]{\thepage}%
+}
+
+% --- Macro: forcer un en-tête fixe pour chapitres/sections étoilés ---
+\newcommand{\SectionHeader}[1]{%
+  \markboth{#1}{}%
+  \thispagestyle{plain}%
+}
+
+% éviter les veuves/orphelins
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\begin{document}
+
+% --- Page de garde (style EMSI PFE, sans image externe pour la bande) ---
+\begin{titlepage}
+\thispagestyle{empty}
+
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \color[HTML]{06C167}\rule{0.7cm}{\paperheight}% largeur réduite
+  }%
+}
+
+% --- Logos EMSI à gauche et CIH à droite (grand espace entre eux) ---
+\noindent
+\makebox[\textwidth]{%
+  \includegraphics[height=6cm]{emsi_logo.png}%
+  \hfill % espace élastique, pousse le logo CIH complètement à droite
+  \includegraphics[height=6cm]{cih_logo.png}%
+}
+
+
+
+\vspace{1.2cm}
+\begin{center}
+{\Large \textbf{École Marocaine des Sciences de l’Ingénieur (EMSI) – Rabat}}\\[1.5cm]
+{\large \textbf{Filière : 4éme année Ingénierie Informatique et Réseaux}}\\[0.6cm]
+
+\rule{0.85\textwidth}{0.5pt}\\[1cm]
+{\Huge \textbf{PROJET DE FIN DE STAGE ÉTÉ }}\\[-0.2cm]
+\rule{0.85\textwidth}{0.6pt}\\[1.3cm]
+
+{\Large \textbf{Thème du projet}}\\[0.35cm]
+{\LARGE \textbf{Développement d’une application web de gestion des réclamations}}\\[1.5cm]
+
+% Bloc informations
+\begin{tabular}{L{6.5cm} L{8.5cm}}
+\textbf{Réalisé par :} & \textbf{Abderrahmane Foutouh} \\
+\textbf{Au sein de :}   & \textbf{CIH Bank} \\
+\textbf{Encadrante professionnelle :} & \textbf{Mme Manale Ezzahmouli} \\
+\vspace{0.9cm}
+\end{tabular}
+{\Large \textbf{Année universitaire 2024--2025}}\\[0.2cm]
+{\large \textbf{EMSI Rabat}}
+\end{center}
+\end{titlepage}
+
+
+
+
+
+% --- Remerciements ---
+\cleardoublepage
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+\SectionHeader{Remerciements}
+
+Nous tenons à exprimer notre sincère gratitude à l’ensemble du corps professoral de
+l’\textbf{EMSI Rabat}, pour la qualité de la formation dispensée et l’encadrement dont
+nous avons bénéficié tout au long de notre parcours académique.
+
+Nos remerciements s’adressent particulièrement à notre encadrant académique,
+pour son accompagnement, ses conseils avisés
+et ses recommandations constructives qui ont grandement contribué à la réalisation de ce travail.
+
+Nous exprimons également notre profonde reconnaissance à notre encadrante professionnelle,
+\textbf{Mme Manale Ezzahmouli} (CIH Bank), pour son suivi, sa disponibilité et ses précieux
+conseils tout au long de notre stage.
+
+Nous souhaitons aussi remercier l’ensemble des collaborateurs de la \textbf{CIH Bank},
+qui nous ont accueillis chaleureusement et ont facilité notre intégration au sein de leur équipe.
+
+Enfin, nous adressons nos vifs remerciements à nos familles et à nos amis, pour leur soutien moral,
+leur patience et leurs encouragements constants, qui ont constitué une source de motivation essentielle
+durant ce parcours.
+
+% --- Résumé ---
+\cleardoublepage
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\SectionHeader{Résumé}
+
+Nous présentons dans ce rapport le développement d’une application web de \textbf{gestion des réclamations clients} au sein de \textbf{CIH Bank}.
+L’objectif principal est d’optimiser le traitement des réclamations en assurant \textit{traçabilité}, \textit{réactivité} et \textit{pilotage} via un tableau de bord.
+Nous avons adopté une démarche \textbf{Agile (Scrum)} et une architecture \textbf{full-stack} (backend \textbf{Spring Boot}, frontend \textbf{React/Tailwind}) avec
+\textbf{authentification JWT} et gestion des rôles (\textit{client, agent, admin}).
+Un \textbf{chatbot de type RAG} (base FAQ, embeddings) a été intégré pour assister les clients dans la formulation et l’orientation de leurs demandes.
+Les principales fonctionnalités couvrent la \textit{soumission et le suivi} des réclamations (côté client), la \textit{prise en charge, la priorisation et la résolution} (côté agent) et
+la \textit{supervision avec indicateurs et export} (côté administrateur).
+Les résultats obtenus montrent une \textbf{amélioration de la visibilité} sur le cycle de vie des réclamations et une \textbf{réduction des délais de traitement}.
+
+\vspace{1cm}
+\noindent\textbf{Mots-clés :} gestion des réclamations, CIH Bank, Spring Boot, React, JWT, RAG, traçabilité, tableau de bord.
+
+% --- Abstract ---
+\cleardoublepage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\SectionHeader{Abstract}
+
+This report presents the development of a web application for \textbf{customer complaints management} within \textbf{CIH Bank}.
+The main goal is to optimize complaint handling by ensuring \textit{traceability}, \textit{responsiveness}, and \textit{monitoring} through an admin dashboard.
+We followed an \textbf{Agile (Scrum)} approach and a \textbf{full-stack} architecture (backend \textbf{Spring Boot}, frontend \textbf{React/Tailwind}) with
+\textbf{JWT authentication} and role management (\textit{customer, agent, admin}).
+A \textbf{RAG-based chatbot} (FAQ knowledge base, embeddings) was integrated to assist users in formulating and routing their requests.
+Key features include \textit{submission and tracking} (customer side), \textit{ticket handling, prioritization, and resolution} (agent side), and
+\textit{monitoring with KPIs and export} (admin side).
+The outcomes show improved \textbf{visibility over the complaint lifecycle} and reduced \textbf{processing time}.
+
+\vspace{1cm}
+\noindent\textbf{Keywords:} complaints management, CIH Bank, Spring Boot, React, JWT, RAG, traceability, dashboard.
+
+% --- Sommaire et listes ---
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+
+% --- Introduction générale ---
+\cleardoublepage
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\SectionHeader{Introduction générale}
+
+Dans un contexte marqué par une digitalisation croissante des services bancaires,
+la satisfaction et la fidélisation des clients reposent de plus en plus sur la qualité
+et la rapidité de traitement des réclamations. Les banques modernes, telles que
+\textbf{CIH Bank}, doivent non seulement répondre aux exigences réglementaires,
+mais également assurer une expérience client fluide, transparente et personnalisée.
+
+Or, les méthodes classiques de gestion des réclamations, souvent caractérisées par
+des traitements manuels ou des outils dispersés, présentent plusieurs limites :
+lenteur, manque de traçabilité, difficulté de suivi et absence d’indicateurs fiables.
+Ces insuffisances peuvent nuire à l’image de l’institution et réduire la confiance des clients.
+
+Dans ce cadre, notre projet de fin d’année s’inscrit dans une démarche d’innovation
+visant à concevoir et développer une \textbf{application web de gestion des réclamations},
+adaptée au fonctionnement de la CIH Bank. Cette solution permettra aux clients de
+soumettre et suivre leurs réclamations, aux agents de les traiter de manière efficace,
+et aux administrateurs de superviser l’ensemble du processus grâce à des tableaux de bord
+et des indicateurs de performance. De plus, un \textbf{chatbot intelligent} a été intégré
+afin d’assister les clients et d’automatiser certaines interactions.
+
+\vspace{0.8cm}
+\noindent\textbf{Plan du rapport :} \\
+Ce rapport est structuré en quatre chapitres principaux :
+
+\begin{itemize}
+  \item \textbf{Chapitre 1 : Présentation du cadre de projet} — présente l’organisme d’accueil,
+  l’existant, ses limites, la solution proposée, le modèle de développement choisi et le planning prévisionnel.
+
+  \item \textbf{Chapitre 2 : Spécification des besoins} — détaille les besoins fonctionnels et non fonctionnels,
+  et formalise les cas d’utilisation avec les acteurs impliqués.
+
+  \item \textbf{Chapitre 3 : Conception du système} — expose la modélisation dynamique et statique
+  (diagrammes UML, modèle relationnel, dictionnaire de données) ainsi que l’architecture logique adoptée.
+
+  \item \textbf{Chapitre 4 : Réalisation du système} — décrit l’environnement matériel et logiciel de développement
+  ainsi que les principales interfaces graphiques de l’application.
+\end{itemize}
+
+Enfin, une conclusion générale viendra résumer les résultats obtenus, évaluer les limites du projet
+et proposer des perspectives d’amélioration.
+
+% --- Chapitre 1 : Présentation du cadre de projet ---
+\cleardoublepage
+\chapter{Présentation du cadre de projet}
+\SectionHeader{Chapitre 1 : Présentation du cadre de projet}
+
+\section{Introduction}
+L’objectif de ce premier chapitre est de présenter le cadre dans lequel s’inscrit notre projet de fin d’année.
+Nous introduisons tout d’abord l’organisme d’accueil, à savoir la \textbf{CIH Bank}, puis nous exposons l’existant en termes
+de gestion des réclamations, ses limites et enfin la solution proposée.
+Nous décrivons également le modèle de développement adopté ainsi que le planning prévisionnel du stage.
+
+\section{Présentation de la société d’accueil}
+La \textbf{CIH Bank} (Crédit Immobilier et Hôtelier) est une institution bancaire marocaine fondée en 1920,
+initialement spécialisée dans le financement de l’immobilier et du tourisme.
+Depuis, elle a connu une profonde transformation pour devenir une banque universelle moderne,
+offrant une gamme complète de services financiers : crédits, épargne, services bancaires en ligne,
+et solutions destinées aux particuliers comme aux entreprises.
+
+Aujourd’hui, CIH Bank se distingue par sa stratégie fortement orientée vers la digitalisation et l’innovation.
+Elle fait partie des pionnières au Maroc dans le domaine de la \textbf{banque digitale}, en mettant à disposition
+des applications mobiles avancées, un espace e-banking performant, et des solutions modernes pour la relation client.
+
+La banque est structurée en plusieurs départements principaux :
+\begin{itemize}
+    \item Département commercial et relation clientèle ;
+    \item Département finance et gestion des risques ;
+    \item Département informatique et systèmes d’information ;
+    \item Département support et services transverses.
+\end{itemize}
+
+C’est au sein du \textbf{département informatique SI} PLAY 40, que notre stage a été réalisé.
+
+% --- FIGURE : Organigramme (compte dans \listoffigures) ---
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{organigramme_cih.png}
+\caption{Organigramme simplifié du CIH Bank}
+\label{fig:organigramme_cih}
+\end{figure}
+
+\section{Étude de l’existant}
+
+\subsection{Description de l’existant}
+Actuellement, la gestion des réclamations clients au sein de la CIH Bank repose en grande partie sur des processus
+semi-manuels. Les clients soumettent leurs réclamations via différents canaux (agences, appels téléphoniques, emails).
+Ces réclamations sont ensuite traitées manuellement par les agents, ce qui entraîne un suivi parfois dispersé et
+des délais de traitement relativement longs.
+
+L’absence d’un outil unifié limite la visibilité sur le cycle de vie complet d’une réclamation.
+
+\subsection{Critique de l’existant}
+Cette organisation présente plusieurs insuffisances :
+\begin{itemize}
+    \item Manque de traçabilité des réclamations soumises et en cours ;
+    \item Difficulté de priorisation et d’assignation aux agents disponibles ;
+    \item Risque d’allongement des délais de traitement ;
+    \item Absence d’indicateurs consolidés pour évaluer la performance du processus.
+\end{itemize}
+
+\subsection{Solution proposée}
+Afin de remédier à ces limites, nous proposons de concevoir et développer une application web de gestion des réclamations
+clients. Cette solution permettra :
+\begin{itemize}
+    \item Aux clients : de soumettre et suivre leurs réclamations en ligne ;
+    \item Aux agents : de recevoir, traiter et clôturer efficacement les réclamations ;
+    \item Aux administrateurs : de superviser l’ensemble du processus à travers des tableaux de bord et des statistiques.
+\end{itemize}
+
+Une fonctionnalité innovante est également intégrée : un \textbf{chatbot intelligent} basé sur une base FAQ,
+capable d’assister les clients dans la formulation et la catégorisation de leurs réclamations.
+
+\section{Choix du modèle de développement}
+Pour mener à bien ce projet, nous avons opté pour une approche \textbf{Agile}, et plus particulièrement
+le cadre méthodologique \textbf{Scrum}. Ce choix s’explique par le fait que Scrum permet une organisation
+itérative et incrémentale du développement, adaptée aux contraintes de temps d’un stage académique.
+
+En effet, contrairement au cycle en V classique, qui impose une progression séquentielle et peu flexible,
+Scrum favorise des livraisons progressives et des ajustements continus grâce aux retours réguliers des encadrants
+et de l’équipe projet.
+
+Dans le cadre de ce stage, la méthodologie Scrum a été appliquée de la manière suivante :
+\begin{itemize}
+    \item \textbf{Sprint planning} : découpage du projet en sprints hebdomadaires, avec définition des objectifs
+    (spécifications, conception, développement, tests).
+    \item \textbf{Daily meetings} : points de suivi réguliers avec l’encadrant professionnel afin d’évaluer l’avancement
+    et lever rapidement les obstacles rencontrés.
+    \item \textbf{Sprint review} : présentation des fonctionnalités réalisées en fin de semaine et validation par les encadrants.
+    \item \textbf{Rétrospective} : retour d’expérience sur le sprint terminé afin d’améliorer l’organisation du sprint suivant.
+\end{itemize}
+
+Cette méthodologie nous a permis d’assurer une meilleure visibilité sur l’avancement du projet,
+de gérer efficacement le développement parallèle du \textbf{backend (Spring Boot)} et du \textbf{frontend (React/Tailwind)},
+et de garantir une réactivité face aux ajustements demandés en cours de réalisation.
+
+\section{Planning prévisionnel}
+Le planning prévisionnel du stage a été établi sur une durée de huit semaines et se décline comme suit :
+
+% --- TABLE : Planning (compte dans \listoftables) ---
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{12pt}
+\begin{tabularx}{\textwidth}{|c|X|}
+\hline
+\textbf{Semaine} & \textbf{Tâches principales} \\
+\hline
+1 & Prise de connaissance du projet et collecte des informations sur l’existant. \\
+\hline
+2 & Étude de l’existant, identification des problèmes et définition des objectifs. \\
+\hline
+3 & Spécification des besoins fonctionnels et non fonctionnels. \\
+\hline
+4 & Conception UML et modélisation de la base de données. \\
+\hline
+5--7 & Développement en parallèle du \textbf{backend (Spring Boot)} et du \textbf{frontend (React/Tailwind)}, intégration progressive des fonctionnalités et mise en place du chatbot. \\
+\hline
+8 & Phase finale : tests, validation, corrections et rédaction du rapport. \\
+\hline
+\end{tabularx}
+\caption{Planning prévisionnel du projet (8 semaines)}
+\label{tab:planning8}
+\end{table}
+
+\section{Conclusion}
+Ce chapitre a permis de présenter le cadre global du projet, en introduisant la CIH Bank,
+en analysant l’existant et en mettant en évidence les insuffisances.
+Nous avons ensuite proposé une solution adaptée et justifié notre choix méthodologique
+(Agile Scrum) ainsi que le planning de réalisation.
+
+Le chapitre suivant portera sur la \textbf{spécification des besoins}, étape essentielle pour
+formaliser les attentes fonctionnelles et techniques du système à développer.
+
+% --- Chapitre 2 : Spécification des besoins ---
+\cleardoublepage
+\chapter{Spécification des besoins}
+\SectionHeader{Chapitre 2 : Spécification des besoins}
+
+\section{Introduction}
+Ce chapitre formalise les besoins de l’application de \textbf{gestion des réclamations} destinée à la \textbf{CIH Bank}.
+Nous distinguons d’abord les \textbf{acteurs} du système, puis nous présentons les \textbf{besoins fonctionnels} et
+les \textbf{besoins non fonctionnels}. Enfin, nous décrivons les \textbf{cas d’utilisation} principaux du système.
+
+\section{Besoins fonctionnels}
+\subsection{Côté Client}
+\begin{itemize}
+  \item \textbf{BF-C1} : Soumettre une réclamation via un formulaire (sujet, titre, description, \textit{catégorie}, \textit{pièce jointe}).
+  \item \textbf{BF-C2} : Consulter les \textit{réclamations actives} avec états \texttt{EN\_ATTENTE} et \texttt{EN\_COURS}.
+  \item \textbf{BF-C3} : Consulter l’\textit{historique} des réclamations \texttt{RESOLUE} et \texttt{REFUSEE}.
+  \item \textbf{BF-C4} : Interagir avec le \textit{chatbot} à tout moment pour obtenir de l’aide et accélérer la résolution.
+  \item \textbf{BF-C5} : Recevoir des \textit{notifications} (push interne + email) lors des changements majeurs (réponse agent, refus, résolution).
+  \item \textbf{BF-C6} : Respecter la \textit{limite} de \textbf{3 réclamations par jour}.
+\end{itemize}
+
+\subsection{Côté Agent}
+\begin{itemize}
+  \item \textbf{BF-A1} : Réception des réclamations \textit{assignées par groupe/catégorie}, puis distribution automatique à l’agent le moins chargé et disponible (prise en compte des congés).
+  \item \textbf{BF-A2} : \textit{Accepter} une réclamation (\texttt{EN\_ATTENTE} $\rightarrow$ \texttt{EN\_COURS}) ou la \textit{refuser} avec message au client (\texttt{EN\_ATTENTE} $\rightarrow$ \texttt{REFUSEE}).
+  \item \textbf{BF-A3} : Échanger par \textit{chat} avec le client lorsque nécessaire (réclamation reste \texttt{EN\_COURS}).
+  \item \textbf{BF-A4} : \textit{Clôturer} avec \textit{réponse finale} ($\rightarrow$ \texttt{RESOLUE}).
+  \item \textbf{BF-A5} : Visualiser sa \textit{liste} de réclamations avec filtres (catégorie, priorité, titre, statut) + recherche.
+  \item \textbf{BF-A6} : Consulter \textit{historique} personnel (acceptées/refusées) et \textit{KPI} (actives, résolues, stats mensuelles/annuelles).
+\end{itemize}
+
+\subsection{Côté Administrateur}
+\begin{itemize}
+  \item \textbf{BF-AD1} : Gérer les \textit{agents} (voir la liste avec contacts, disponibilité, groupe, performance; ajouter; modifier; supprimer).
+  \item \textbf{BF-AD2} : À l’ajout d’un agent, générer un \textit{mot de passe temporaire} envoyé par email à l’agent (obligation de changement à la première connexion).
+  \item \textbf{BF-AD3} : Gérer les \textit{groupes d’agents} et leurs \textit{catégories} (création, affectation).
+  \item \textbf{BF-AD4} : Supervision des \textit{réclamations} avec filtres avancés (client, agent, statut, priorité, catégorie, date) + recherche.
+  \item \textbf{BF-AD5} : Tableau de bord : \textit{KPI cards}, statistiques globales, \textit{export CSV}.
+\end{itemize}
+
+\section{Besoins non fonctionnels}
+\begin{itemize}
+  \item \textbf{Sécurité} : authentification \textbf{JWT}; contrôle d’accès par \textit{rôles} (espaces dédiés clients vs personnel CIH).
+  \item \textbf{Ergonomie/UX} : frontend \textbf{React.js} + \textbf{Tailwind CSS} + \textbf{Vite}; interfaces claires et adaptées au client et au personnel; navigation simple.
+  \item \textbf{Performance} : application \textit{responsive}, temps de réponse optimisés, expérience fluide.
+  \item \textbf{Maintenabilité/Évolutivité} : séparation des rôles et des vues, modularité du back/front et du module chatbot.
+\end{itemize}
+
+% --- (sous 2.4) Présentation des cas d'utilisations ---
+\section{Présentation des cas d'utilisations}
+
+\subsection{Présentation des Acteurs}
+\begin{itemize}
+  \item \textbf{Client} (initie, consulte, discute, reçoit notifications)
+  \item \textbf{Agent} (accepte/refuse, échange, clôture, suit ses KPI)
+  \item \textbf{Administrateur} (gère agents/groupes, supervise, exporte)
+  \item \textbf{Chatbot} (assistance et réponses rapides)
+\end{itemize}
+
+% Diagramme collé sous les acteurs (évite l’espace blanc)
+\begin{figure}[H]
+  \vspace{-0.3em}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.78\textheight,keepaspectratio]{uc_global.png}
+  \caption{Diagramme global des cas d’utilisation}
+  \label{fig:uc_global}
+\end{figure}
+
+% --- Description textuelle obligatoire pour la figure ---
+\noindent\textit{Description de la figure \ref{fig:uc_global}.}
+Ce diagramme UML de cas d’utilisation présente les quatre acteurs du système
+(\textbf{Client}, \textbf{Agent}, \textbf{Administrateur}, \textbf{Chatbot}) et leurs
+interactions principales avec l’application. Le \textbf{Client} soumet et suit ses
+réclamations et peut échanger via le \textbf{Chatbot}. L’\textbf{Agent} accepte/refuse,
+répond et clôture les réclamations. L’\textbf{Administrateur} gère les agents, les groupes
+et supervise l’activité globale (KPI, exports). Le \textbf{Chatbot} assiste surtout en amont
+pour orienter et accélérer la résolution.
+
+% --- 2.4.2 Descriptions synthétiques des cas d’utilisation majeurs ---
+\Needspace{12\baselineskip}% réserve l'espace pour garder le titre avec le tableau
+\subsection{Descriptions synthétiques des cas d’utilisation majeurs}
+\label{sec:uc_synthese}
+\nopagebreak[4]
+
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{8pt}
+\begin{table}[H] % H = colle le tableau juste ici
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{UC-C1} & \textbf{Soumettre une réclamation (Client)} : le client remplit le formulaire (sujet, titre, description, catégorie, pièce jointe) puis valide. Limite de 3/jour. \\
+\hline
+\textbf{UC-C2} & \textbf{Consulter l’état / l’historique (Client)} : accéder aux réclamations \texttt{EN\_ATTENTE}/\texttt{EN\_COURS} (actives) et \texttt{RESOLUE}/\texttt{REFUSEE} (historique). \\
+\hline
+\textbf{UC-C3} & \textbf{Échanger via chatbot (Client)} : poser des questions et obtenir des réponses rapides ; poursuivre vers une réclamation si nécessaire. \\
+\hline
+\textbf{UC-A1} & \textbf{Accepter / Refuser (Agent)} : après assignation, l’agent accepte (\texttt{EN\_ATTENTE}$\rightarrow$\texttt{EN\_COURS}) ou refuse (message au client; \texttt{EN\_ATTENTE}$\rightarrow$\texttt{REFUSEE}). \\
+\hline
+\textbf{UC-A2} & \textbf{Répondre et clôturer (Agent)} : discussion avec le client si besoin ; réponse finale $\rightarrow$ \texttt{RESOLUE}. \\
+\hline
+\textbf{UC-A3} & \textbf{Consulter sa file \& KPI (Agent)} : liste filtrable, recherche, historique personnel, indicateurs (actives, résolues, moyennes temporelles). \\
+\hline
+\textbf{UC-AD1} & \textbf{Gérer les agents (Admin)} : lister, ajouter (MP temporaire envoyé par email), modifier, supprimer ; gérer disponibilité et affectation aux groupes. \\
+\hline
+\textbf{UC-AD2} & \textbf{Gérer groupes \& catégories (Admin)} : créer des groupes, associer des catégories, ajouter des agents aux groupes. \\
+\hline
+\textbf{UC-AD3} & \textbf{Superviser \& exporter (Admin)} : vue globale filtrable (client, agent, statut, priorité, catégorie, date), KPI, export CSV. \\
+\hline
+\end{tabularx}
+\caption{Cas d’utilisation principaux (synthèse)}
+\label{tab:uc_synthese}
+\end{table}
+
+% --- Description textuelle obligatoire pour le tableau ---
+\noindent\textit{Description du tableau \ref{tab:uc_synthese}.}
+Ce tableau synthétise les cas d’utilisation majeurs par acteur. Il met en évidence le
+parcours \textbf{Client} (soumission, suivi, chatbot), le traitement par \textbf{Agent}
+(acceptation/refus, échanges, clôture) ainsi que la supervision \textbf{Admin} (gestion
+des agents et groupes, filtres, KPI, export).
+
+
+% --- 2.4.3 : Descriptions détaillées (titre + contenu maintenus sur la même page)
+\Needspace{14\baselineskip}
+\subsection{Descriptions détaillées des cas d’utilisation majeurs}
+\label{sec:uc_details}
+
+\paragraph{UC-C1 : Soumettre une réclamation (Client).}
+\textit{Acteur principal} : Client \\
+\textit{Objectif} : déposer une nouvelle réclamation documentée \\
+\textit{Pré-conditions} : client authentifié ; quota journalier non dépassé (3/jour) \\
+\textit{Post-conditions} : réclamation créée en \texttt{EN\_ATTENTE} ; notifications préparées \\
+\textit{Scénario nominal} :
+\begin{enumerate}
+  \item Le client ouvre le formulaire « Nouvelle réclamation ».
+  \item Il saisit \textit{sujet}, \textit{titre}, \textit{description}, choisit une \textit{catégorie} et ajoute une \textit{pièce jointe}.
+  \item Le système vérifie la limite quotidienne et la validité de la pièce jointe.
+  \item La réclamation est enregistrée en \texttt{EN\_ATTENTE} et routée vers le \textit{groupe d’agents} compétent.
+  \item Le client reçoit un accusé de réception (push interne et/ou email).
+\end{enumerate}
+\textit{Alternatifs} : quota dépassé ; pièce jointe invalide ; catégorie manquante.
+
+\paragraph{UC-C2 : Consulter l’état / l’historique (Client).}
+\textit{Objectif} : suivre l’avancement et consulter l’historique \\
+\textit{États} : actives = \texttt{EN\_ATTENTE}, \texttt{EN\_COURS} ; historiques = \texttt{RESOLUE}, \texttt{REFUSEE} \\
+\textit{Nominal} : le client ouvre « Mes réclamations », filtre par état/catégorie/date, visualise les détails et les échanges.
+
+\paragraph{UC-C3 : Échanger via chatbot (Client).}
+\textit{Objectif} : obtenir rapidement des réponses et orientations \\
+\textit{Nominal} : le client pose une question ; le chatbot répond (FAQ/guide) ; si non résolu, redirige vers la création d’une réclamation.
+
+\paragraph{UC-A1 : Accepter / Refuser (Agent).}
+\textit{Acteur principal} : Agent \\
+\textit{Nominal} : à l’assignation, l’agent consulte la réclamation et \textbf{accepte} (\texttt{EN\_ATTENTE}$\rightarrow$\texttt{EN\_COURS}) ou \textbf{refuse} (\texttt{EN\_ATTENTE}$\rightarrow$\texttt{REFUSEE}) en motivant le refus (message client). \\
+\textit{Règles} : charge et disponibilité prises en compte ; égalité départagée par la moindre part de réclamations prioritaires.
+
+\paragraph{UC-A2 : Répondre et clôturer (Agent).}
+\textit{Nominal} : l’agent échange au besoin (chat) ; lorsqu’une solution est apportée, il marque la \textit{réponse finale} $\rightarrow$ \texttt{RESOLUE}. \\
+\textit{Notifications} : client notifié à chaque réponse/état.
+
+\paragraph{UC-A3 : Consulter sa file \& KPI (Agent).}
+\textit{Nominal} : l’agent voit ses tickets, filtre (catégorie, priorité, statut), recherche par titre ; accède à l’historique et aux KPI (actives, résolues, temps moyen).
+
+\paragraph{UC-AD1 : Gérer les agents (Admin).}
+\textit{Nominal} : l’admin liste/ajoute/modifie/supprime ; à l’ajout, un \textit{mot de passe temporaire} est généré et envoyé par email (changement obligatoire à la première connexion).
+
+\paragraph{UC-AD2 : Gérer groupes \& catégories (Admin).}
+\textit{Nominal} : création de groupes, affectation d’agents, association des catégories (chaque groupe a une liste de catégories unique).
+
+\paragraph{UC-AD3 : Superviser \& exporter (Admin).}
+\textit{Nominal} : vue globale filtrable (client, agent, statut, priorité, catégorie, date), \textit{KPI} et \textit{export CSV}.
+
+\section{Règles de gestion et notifications}
+\begin{itemize}
+  \item \textbf{RG-1} : Limitation à \textbf{3 réclamations/jour} par client.
+  \item \textbf{RG-2} : Assignation automatique au \textit{groupe d’agents} selon la \textit{catégorie}, puis à l’agent \textit{le moins chargé et disponible}; en cas d’égalité, priorité à l’agent avec moins de réclamations prioritaires.
+  \item \textbf{RG-3} : En cas de \textbf{refus} par l’agent, un \textit{message de refus} argumenté est envoyé au client.
+  \item \textbf{RG-4} : \textbf{Notifications} push internes et email en cas de réponse/évolution d’état (acceptée, refusée, résolue).
+\end{itemize}
+
+\section{Conclusion}
+Ce chapitre a défini les acteurs, les besoins fonctionnels et non fonctionnels, et les cas d’utilisation majeurs du système.
+Ces éléments constituent la base de la \textbf{conception} présentée au \textbf{Chapitre 3} (modélisation dynamique et statique, puis architecture logique).
+
+% --- Chapitre 3 : Conception du système ---
+\cleardoublepage
+\chapter{Conception du système}
+\SectionHeader{Chapitre 3 : Conception du système}
+
+\section{Introduction}
+Ce chapitre est consacré à la \textbf{conception du système}.
+Il décrit les différents modèles nécessaires à la réalisation de l’application,
+en distinguant la \textbf{modélisation dynamique} (diagrammes de séquences,
+d’états, d’activités, etc.), la \textbf{modélisation statique} (diagramme de
+classes, modèle relationnel, dictionnaire de données), ainsi que l’\textbf{architecture logicielle}
+globale de la solution.
+Cette étape assure la cohérence et la clarté de la transition entre la
+\textbf{spécification des besoins} et la phase de \textbf{réalisation}.
+
+\section{Modélisation dynamique}
+
+\subsection{Diagrammes de séquences}
+Un \textbf{diagramme de séquence} est un diagramme d’interaction UML permettant de
+décrire comment les objets collaborent au cours du temps et quelles responsabilités
+ils assument. Il illustre de manière chronologique l’échange de messages entre
+différents acteurs et composants du système. Ce type de diagramme est particulièrement
+adapté pour représenter des scénarios de cas d’utilisation et analyser les flux de
+communication entre le \textit{front-end}, le \textit{back-end} et les bases de données.
+
+Dans cette sous-section, nous présentons plusieurs diagrammes de séquences correspondant
+aux scénarios principaux de l’application de gestion des réclamations.
+
+% --- 3.2.1.1 ---
+\subsubsection{3.2.1.1 Authentification et contrôle d’accès}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ds1_auth.png}
+  \caption{Diagramme de séquence 3.2.1.1 — Authentification et contrôle d’accès par rôles}
+  \label{fig:ds1_auth}
+\end{figure}
+\addcontentsline{toc}{subsubsection}{Figure \ref{fig:ds1_auth} — Authentification et contrôle d’accès}
+
+\noindent
+L’authentification représente un scénario fondamental du système. L’utilisateur, qu’il
+s’agisse d’un client, d’un agent ou d’un administrateur, saisit son email et son mot de
+passe afin de se connecter. Le contrôleur d’authentification vérifie les informations
+saisies et, en cas de succès, génère un \textbf{jeton JWT} contenant les informations
+d’identification et le rôle de l’utilisateur. Ce jeton est ensuite stocké côté client
+et transmis automatiquement dans l’en-tête des requêtes ultérieures. Lorsqu’un accès à
+une ressource protégée est demandé, le filtre de sécurité valide la signature et la
+date d’expiration du jeton, puis contrôle les droits associés. L’accès est accordé si le
+rôle est conforme, sinon une erreur (401 ou 403) est renvoyée. Ce mécanisme garantit
+une gestion centralisée et sécurisée des accès au sein de l’application.
+
+% --- 3.2.1.2 ---
+\subsubsection{3.2.1.2 Soumission d’une réclamation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{seq_reclamation.png}
+  \caption{Diagramme de séquence 3.2.1.2 — Soumission d’une réclamation}
+  \label{fig:seq_reclamation}
+\end{figure}
+\addcontentsline{toc}{subsubsection}{Figure \ref{fig:seq_reclamation} — Soumission d’une réclamation}
+
+\noindent
+Ce diagramme décrit le scénario complet de soumission d’une réclamation par un client.
+Après authentification, le client saisit les informations nécessaires (sujet, titre, description, catégorie, pièce jointe)
+et valide le formulaire. Le système enregistre la réclamation avec l’état initial \texttt{EN\_ATTENTE},
+puis déclenche le processus d’assignation. La catégorie choisie permet d’orienter la réclamation
+vers le \textbf{groupe d’agents compétent}. À l’intérieur de ce groupe, l’algorithme sélectionne
+automatiquement l’agent \textbf{disponible} ayant la \textbf{charge la plus faible}. En cas d’égalité,
+la priorité est donnée à l’agent ayant le moins de réclamations critiques.
+Une fois l’agent assigné, la réclamation est ajoutée à sa liste de tâches en attente de traitement.
+Enfin, le système envoie une notification de confirmation au client pour l’informer que sa réclamation
+a bien été enregistrée et est en cours de prise en charge.
+
+% --- 3.2.1.3 ---
+\subsubsection{3.2.1.3 Traitement d’une réclamation par l’agent}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{seq_traitement_agent.png}
+  \caption{Diagramme de séquence 3.2.1.3 — Traitement d’une réclamation par l’agent}
+  \label{fig:seq_traitement_agent}
+\end{figure}
+\addcontentsline{toc}{subsubsection}{Figure \ref{fig:seq_traitement_agent} — Traitement d’une réclamation par l’agent}
+
+\noindent
+Ce diagramme illustre le processus de traitement d’une réclamation par un agent.
+Lorsqu’une réclamation lui est assignée, l’agent doit dans un premier temps décider de l’accepter ou de la refuser.
+En cas de refus, l’état de la réclamation passe à \texttt{REFUSEE} et le client est immédiatement notifié par une alerte dans l’application ainsi que par email.
+En cas d’acceptation, l’état passe à \texttt{EN\_COURS}, et une notification est envoyée au client pour l’informer que sa demande est en traitement.
+
+Une fois la réclamation acceptée, un échange interactif peut s’ouvrir entre le client et l’agent : envoi de messages, de réponses intermédiaires et éventuellement de pièces jointes.
+Ces interactions permettent de clarifier et d’affiner la résolution de la réclamation.
+
+Enfin, lorsque la solution définitive est trouvée, l’agent envoie une réponse finale, ce qui entraîne la clôture du dossier et le passage de la réclamation à l’état \texttt{RESOLUE}.
+Le client reçoit alors une notification dans l’application ainsi qu’un email confirmant la résolution de son problème.
+
+% ==============================
+% 3.3 Modélisation statique
+% ==============================
+\section{Modélisation statique}
+
+La modélisation statique capture la structure du système de manière durable : les entités,
+leurs attributs et leurs relations. Elle sert de base à la conception des données et oriente
+les choix d’implémentation.
+
+\subsection{Diagramme de classes}
+
+Ici est présenté le \textbf{diagramme de classes} de l’application de gestion des réclamations.
+Conformément aux bonnes pratiques académiques, \textit{chaque classe} comporte ses \textbf{attributs}
+(\emph{nom + type de données}) ainsi que ses \textbf{méthodes} principales (intentions métier).
+Les \textit{énumérations} (rôles, états, priorités, disponibilités) et les associations
+(multiciplicités) sont également indiquées afin de préciser les règles structurelles du domaine.
+
+\begin{figure}[H]
+  \centering
+  % ==> Remplacer le nom du fichier exporté depuis PlantUML
+  \includegraphics[width=\linewidth]{CIH_Reclamation_Classes.png}
+  \caption{Diagramme de classes}
+  \label{fig:classe_conceptuelle}
+\end{figure}
+
+\noindent\textit{Description.}
+Le modèle met en évidence les entités \textbf{Client}, \textbf{Agent}, \textbf{Administrateur}, \textbf{Reclamation},
+\textbf{Message}, \textbf{Reponse}, \textbf{Groupe} et \textbf{Category}, ainsi que les énumérations \textbf{Role}, \textbf{Etat},
+\textbf{Priorite}, \textbf{Disponibilite} et \textbf{senderType}.
+Un \textbf{Client} soumet plusieurs \textbf{Reclamation}, chacune liée à une \textbf{Category} (gestion par \textbf{Groupe}).
+Les \textbf{Reclamation} possèdent un \textbf{Etat} (EN\_ATTENTE, EN\_COURS, RESOLUE, REFUSER), une \textbf{Priorite} et un
+\textit{historique de} \textbf{Message}. Un \textbf{Agent} appartient à un \textbf{Groupe} et traite des \textbf{Reclamation} :
+il peut \emph{accepter/refuser}, échanger des \textbf{Message} avec le client, puis \emph{clôturer} via une \textbf{Reponse} finale.
+Les méthodes affichées sont \textit{métier} (ex.: \texttt{soumettreReclamation()}, \texttt{accepterReclamation()},
+\texttt{cloturerAvecReponse()}) et servent d’API conceptuelle pour exprimer les responsabilités de chaque classe.
+
+% (Optionnel) Transition douce vers la suite
+\vspace{0.5em}
+\noindent La section suivante détaillera le \textbf{modèle relationnel} dérivé de ce diagramme, puis le \textbf{dictionnaire de données}.
+
+
+
+\subsection{Modèle relationnel}
+
+Le \textbf{modèle relationnel} est obtenu à partir du diagramme de classes en appliquant
+les règles de passage standard entre la modélisation objet et la modélisation relationnelle.
+Il constitue la base de la conception de la base de données relationnelle qui sera utilisée
+dans l’implémentation.
+
+\noindent\textbf{Règles de passage appliquées :}
+\begin{itemize}
+  \item Chaque \textbf{classe} du diagramme conceptuel devient une \textbf{table} relationnelle.
+  \item Les \textbf{attributs} des classes deviennent des \textbf{colonnes} de la table associée,
+        avec un type de données adapté (ex. \texttt{String} $\rightarrow$ \texttt{VARCHAR},
+        \texttt{Date} $\rightarrow$ \texttt{DATE}).
+  \item La \textbf{clé primaire} est généralement l’attribut \texttt{id} (de type \texttt{Long}).
+  \item Les \textbf{associations} entre classes sont traduites en \textbf{clés étrangères}
+        (\texttt{FOREIGN KEY}) :
+        \begin{itemize}
+            \item Un \textbf{Client} possède plusieurs \textbf{Reclamation} : la table \texttt{Reclamation}
+                  contient une clé étrangère \texttt{client\_id}.
+            \item Un \textbf{Agent} traite plusieurs \textbf{Reclamation} : la table \texttt{Reclamation}
+                  contient également une clé étrangère \texttt{agent\_id}.
+            \item Un \textbf{Groupe} contient plusieurs \textbf{Agent} : la table \texttt{Agent}
+                  inclut une clé étrangère \texttt{groupe\_id}.
+            \item Une \textbf{Category} est liée à un \textbf{Groupe} : la table \texttt{Category}
+                  contient \texttt{groupe\_id}.
+            \item Les \textbf{Message} et \textbf{Reponse} sont rattachés à une \textbf{Reclamation} :
+                  ils portent chacun \texttt{reclamation\_id}.
+        \end{itemize}
+  \item Les \textbf{énumérations} (Role, Etat, Priorite, Disponibilite, senderType) sont
+        implémentées comme des colonnes \texttt{VARCHAR} avec des valeurs contraintes.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  % Remplace par ton export du modèle relationnel (draw.io, dbdiagram.io ou dérivé de PlantUML)
+  \includegraphics[width=0.95\linewidth]{modele_relationnel.png}
+  \caption{Modèle relationnel de la base de données}
+  \label{fig:modele_relationnel}
+\end{figure}
+
+\noindent\textit{Description.}
+Le modèle relationnel obtenu reflète la structure logique de la base de données.
+Les tables principales sont \texttt{Client}, \texttt{Agent}, \texttt{Admin},
+\texttt{Groupe}, \texttt{Category}, \texttt{Reclamation}, \texttt{Message} et \texttt{Reponse}.
+Les relations de dépendance entre ces tables sont assurées par des clés étrangères
+permettant de maintenir l’intégrité référentielle. Ce modèle garantit la
+\textbf{traçabilité} et la \textbf{cohérence} des informations tout au long du cycle de vie
+d’une réclamation.
+
+\subsection{Architecture logicielle de l’application}
+L’\textbf{architecture logicielle} repose sur une approche modulaire \textit{multi-couches}
+et \textit{multi-technologies}. Elle est composée de :
+
+\begin{itemize}
+  \item \textbf{Front-end} : réalisé en \textit{React.js} avec \textit{Tailwind CSS}, il assure
+  l’expérience utilisateur (interfaces client, agent et administrateur).
+  \item \textbf{Back-end principal} : développé avec \textit{Spring Boot}, il gère la logique métier,
+  l’authentification JWT, la persistance des données et expose des APIs REST.
+  \item \textbf{Microservice Chatbot} : un module externe basé sur Python (RAG), intégré via API,
+  qui permet l’assistance conversationnelle aux clients.
+  \item \textbf{Base de données relationnelle} : implémentée en \textit{MySQL/PostgreSQL}, elle stocke
+  l’ensemble des données du système (utilisateurs, réclamations, messages, statistiques).
+  \item \textbf{Services tiers} : intégrations pour les \textit{notifications push} et l’envoi d’emails.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{component_diagram.png}
+  \caption{Diagramme de composants — Architecture logicielle de l’application}
+  \label{fig:component_diagram}
+\end{figure}
+
+\noindent
+Ce diagramme met en évidence la séparation des responsabilités :
+\textbf{IHM} côté client (React), \textbf{traitement métier} côté serveur (Spring Boot),
+\textbf{assistance intelligente} via le chatbot Python, et \textbf{stockage centralisé}
+dans la base relationnelle. Cette architecture garantit modularité, sécurité et évolutivité.
+
+\section{Conclusion}
+Ce chapitre a présenté la \textbf{conception du système} à travers une double approche :
+dynamique et statique. La modélisation dynamique, illustrée par les \textit{diagrammes de séquences},
+a permis de décrire les principaux scénarios de l’application, depuis l’authentification jusqu’au
+traitement complet d’une réclamation par un agent.
+
+La modélisation statique a, quant à elle, détaillé la structure interne du système à l’aide
+du \textit{diagramme de classes}, du \textit{modèle relationnel} et du \textit{diagramme de composants}
+représentant l’architecture logicielle. Ces modèles conceptuels et logiques constituent une base solide
+pour le développement, en assurant la cohérence entre les besoins fonctionnels exprimés et leur
+implémentation technique.
+
+Ainsi, ce travail de conception fournit une vision globale et structurée du système,
+garantissant la \textbf{traçabilité}, la \textbf{sécurité} et la \textbf{modularité} de la solution.
+Le chapitre suivant sera consacré à la \textbf{réalisation du système}, où seront présentés
+l’environnement de développement et les interfaces graphiques implémentées.
+
+\chapter{Réalisation du système}
+\SectionHeader{Chapitre 4 : Réalisation du système}
+
+\section{Introduction}
+Après avoir spécifié et conçu notre application de gestion des réclamations,
+cette étape est consacrée à la \textbf{réalisation du système}.
+Il s’agit de passer de la modélisation théorique à une implémentation concrète,
+en mettant en place l’environnement technique et en développant les différentes
+composantes de l’application.
+
+Dans ce chapitre, nous présentons tout d’abord l’\textbf{environnement matériel et logiciel}
+nécessaire au développement. Nous détaillons ensuite l’\textbf{implémentation des principales
+fonctionnalités}, côté \textbf{backend} et \textbf{frontend}, en mettant en évidence les choix
+technologiques adoptés. Enfin, nous illustrons la réalisation par la présentation des
+\textbf{interfaces graphiques} les plus significatives de l’application.
+
+\section{Environnement de développement}
+
+\subsection{Environnement matériel}
+L’application a été développée sur un poste de travail portable de type \textbf{HP EliteBook 645 G10},
+doté des caractéristiques suivantes :
+
+\begin{itemize}
+  \item \textbf{Système d’exploitation} : Microsoft Windows 11 Professionnel (64 bits).
+  \item \textbf{Processeur} : AMD Ryzen 5 PRO 7530U, 6 cœurs / 12 threads, fréquence 2.0 GHz.
+  \item \textbf{Mémoire vive (RAM)} : 16 Go.
+  \item \textbf{Stockage} : SSD interne offrant des performances élevées en lecture/écriture.
+  \item \textbf{Carte graphique intégrée} : Radeon Graphics.
+  \item \textbf{Mode BIOS} : UEFI avec démarrage sécurisé activé.
+\end{itemize}
+
+L’ensemble du développement a été réalisé en \textbf{local}, sans recours à une infrastructure réseau
+supplémentaire (routeurs, serveurs externes). L’exécution et les tests de l’application se sont appuyés
+sur le serveur embarqué de \textbf{Spring Boot}, permettant un déploiement rapide et efficace en phase
+de développement.
+
+
+\subsection{Environnement logiciel}
+Le développement et la conception de l’application se sont appuyés sur un ensemble d’outils
+logiciels adaptés à chaque étape du projet :
+
+\begin{itemize}
+  \item \textbf{Conception et modélisation} : l’outil \textbf{Enterprise Architect} a été utilisé
+  pour réaliser les diagrammes UML (diagrammes de classes, de séquences, de cas d’utilisation, etc.).
+
+  \item \textbf{Développement backend} : le langage de programmation \textbf{Java} avec le framework
+  \textbf{Spring Boot} a été choisi pour implémenter la logique métier, les API REST et la gestion
+  des rôles via JWT.
+
+  \item \textbf{Développement frontend} : le framework \textbf{React.js}, associé à \textbf{Tailwind CSS},
+  a permis de concevoir une interface utilisateur moderne, réactive et adaptée aux différents profils
+  d’utilisateurs (clients, agents, administrateurs).
+
+  \item \textbf{Gestion des fichiers} : la solution \textbf{MinIO} a été intégrée pour assurer
+  le stockage et la récupération des pièces jointes liées aux réclamations.
+
+  \item \textbf{Base de données} : un \textbf{SGBD relationnel} MySQL
+  a été utilisé pour la persistance des données.
+
+  \item \textbf{Environnement de développement intégré (IDE)} : l’IDE \textbf{IntelliJ IDEA} pour
+  le backend et \textbf{Visual Studio Code} pour le frontend ont été employés afin d’optimiser la
+  productivité et la gestion du code source.
+\end{itemize}
+
+Cet environnement logiciel complet a permis de couvrir l’ensemble du cycle de développement,
+depuis la modélisation jusqu’au déploiement local de l’application.
+
+
+
+\subsection{Principales interfaces graphiques}
+
+\subsection{Interface de connexion (personnel CIH)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{login_interface.png}
+  \caption{Interface de connexion du personnel CIH (agents et administrateurs)}
+  \label{fig:login_interface}
+\end{figure}
+
+\noindent
+Cette interface est destinée exclusivement au \textbf{personnel interne de la CIH Bank},
+à savoir les agents et les administrateurs. Elle permet une authentification sécurisée
+par e-mail et mot de passe, avec la possibilité d’activer l’option « Se souvenir de moi ».
+Une fois connecté, l’utilisateur accède à un espace adapté à son rôle (\textit{tableau de bord agent ou administrateur}).
+
+
+\subsection{Interface de connexion (clients CIH)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{login_client.png}
+  \caption{Interface de connexion des clients CIH}
+  \label{fig:login_client}
+\end{figure}
+
+\noindent
+Cette interface permet aux \textbf{clients de la CIH Bank} d’accéder à leur espace personnel sécurisé.
+Elle propose l’authentification par adresse e-mail et mot de passe, avec la possibilité de mémoriser la session.
+Le client peut également utiliser l’option \textit{mot de passe oublié} en cas de besoin, ou créer un nouveau compte via le lien dédié.
+
+\subsection{Tableau de bord du client CIH}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{dashboard_client.png}
+  \caption{Interface du tableau de bord du client CIH}
+  \label{fig:dashboard_client}
+\end{figure}
+
+\noindent
+Le \textbf{tableau de bord client} constitue l’espace principal où l’utilisateur gère ses réclamations.
+La \textbf{barre latérale} donne accès aux fonctionnalités clés : ajout d’une réclamation, suivi des demandes actives et historiques, boîte de réception ou il recoit des messages sur les reclamation et peut interagir avec l'agent pour solver une réclmation , assistant IA, aide, paramètres et déconnexion.
+Au centre, un \textbf{tableau de suivi} liste les réclamations actives avec leur titre, catégorie, état et priorité.
+En haut, des \textbf{cartes de raccourcis} facilitent l’accès aux actions rapides (nouvelle réclamation, boîte de réception, documents, chatbot).
+À droite, le \textbf{chatbot CIH} propose une assistance immédiate et des actions rapides (créer ou suivre une réclamation, demander un document, signaler un problème).
+Enfin, un système de \textbf{notifications en temps réel} informe l’utilisateur des nouvelles réponses ou changements d’état.
+
+\subsection{Tableau de bord de l’agent CIH}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{dashboard_agent.png}
+  \caption{Interface du tableau de bord de l’agent CIH}
+  \label{fig:dashboard_agent}
+\end{figure}
+
+\noindent
+Le \textbf{tableau de bord agent} est conçu pour centraliser la gestion des réclamations assignées.
+En haut de l’écran, des \textbf{indicateurs clés} affichent le nombre de réclamations actives, le nombre de réclamations résolues et le taux de résolution global.
+La section principale présente un \textbf{tableau de suivi} permettant de rechercher et filtrer les réclamations selon leur état, priorité ou catégorie.
+Chaque ligne contient des informations essentielles (titre, catégorie, état, priorité) ainsi que des actions rapides (visualisation, traitement).
+
+Le menu latéral permet d’accéder aux \textbf{messages}, à l’\textbf{historique des réclamations}, aux \textbf{statistiques détaillées} et aux paramètres.
+La section \textbf{Statistiques} offre une visualisation graphique du taux de résolution par mois, permettant à l’agent d’évaluer ses performances et d’optimiser sa charge de travail.
+
+
+\subsection{Tableau de bord de l’administrateur CIH}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{dashboard_admin.png}
+  \caption{Interface du tableau de bord de l’administrateur CIH}
+  \label{fig:dashboard_admin}
+\end{figure}
+
+\noindent
+Le \textbf{tableau de bord administrateur} constitue l’espace central de supervision et de gestion globale du système.
+Dans la partie supérieure, des indicateurs synthétiques affichent le nombre total d’agents, de clients, de réclamations ainsi que le taux global de résolution.
+L’administrateur dispose d’une section \textbf{gestion des agents}, où il peut consulter la liste des agents avec leurs coordonnées, le volume de réclamations traitées et leur taux de résolution.
+Une fonctionnalité permet également d’ajouter de nouveaux agents et de gérer leur disponibilité.
+
+À droite, la section \textbf{réclamations récentes} fournit une vue rapide des dernières demandes clients avec leur état (\texttt{EN\_COURS}, \texttt{RESOLUE}, \texttt{REFUSEE}) et leur priorité.
+Le menu latéral donne accès à des modules avancés : gestion des groupes, statistiques détaillées, analyse des performances et configuration système.
+Cette interface offre ainsi une vision consolidée et des outils de pilotage efficaces pour assurer un suivi global et optimiser la gestion des réclamations.
+
+\subsection{Interface de messagerie de l’agent}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{messagerie_agent.png}
+  \caption{Interface de messagerie de l’agent CIH avec un client}
+  \label{fig:messagerie_agent}
+\end{figure}
+
+\noindent
+L’\textbf{interface de messagerie de l’agent} permet une interaction directe et continue avec le client dans le cadre du traitement d’une réclamation.
+L’agent peut envoyer et recevoir des \textbf{messages instantanés}, partager des pièces jointes (captures d’écran, documents justificatifs, formulaires) et suivre l’historique complet de la discussion.
+Cette messagerie intégrée garantit une \textbf{communication centralisée et traçable}, évitant les échanges dispersés par email.
+
+Une fonctionnalité importante est la possibilité d’\textbf{uploader et télécharger des fichiers}, gérée par la solution de stockage \textbf{MinIO}, permettant de transmettre des documents de manière sécurisée et fiable.
+Ainsi, le client peut fournir des preuves supplémentaires et l’agent peut partager des documents de résolution ou de suivi.
+
+Elle contribue à améliorer la transparence du processus, facilite la résolution collaborative des problèmes et permet à l’agent de notifier au client toute avancée ou demande d’information complémentaire avant la clôture de la réclamation.
+Grâce à cette fonctionnalité, le traitement devient plus fluide et orienté client.
+
+
+\subsubsection*{Interface Statistiques – Administrateur}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{admin_stats.png}
+  \caption{Interface Statistiques – Tableau de bord Administrateur}
+  \label{fig:admin_stats}
+\end{figure}
+
+\noindent
+Cette interface présente une vue analytique complète sur les réclamations traitées dans le système.
+Elle affiche des indicateurs clés tels que le nombre total de réclamations filtrées, le nombre de réclamations résolues, en cours ou refusées, ainsi que le \textbf{taux de résolution global}.
+Deux graphiques viennent enrichir l’analyse : un graphique circulaire montrant la \textbf{répartition des réclamations par statut} (\texttt{EN\_COURS}, \texttt{RESOLUE}, \texttt{EN\_ATTENTE}, \texttt{REFUSEE}) et un histogramme présentant la \textbf{répartition par catégorie} (carte bancaire, virement, erreur de compte, fermeture de compte, etc.).
+Enfin, l’administrateur dispose d’une option d’\textbf{export des statistiques au format CSV}, permettant une exploitation et un archivage externe des données.
+
+\section{Conclusion}
+Ce chapitre a permis de présenter l’environnement matériel et logiciel dans lequel
+le projet a été développé, en détaillant les outils utilisés ainsi que la configuration
+de la machine de développement. Nous avons également illustré les principales interfaces
+graphiques de l’application, qu’il s’agisse des espaces \textbf{client}, \textbf{agent} ou
+\textbf{administrateur}, ainsi que les modules spécifiques tels que la messagerie et le
+tableau de bord statistique.
+
+Ces éléments montrent concrètement la mise en œuvre de la solution développée et son
+adéquation aux besoins exprimés lors de la phase de spécification. Ils constituent une
+preuve tangible de l’implémentation des choix techniques et ergonomiques décrits dans
+les chapitres précédents.
+
+Le chapitre suivant viendra conclure ce rapport en mettant en évidence les résultats
+obtenus, les limites identifiées et les perspectives d’amélioration possibles.
+
+
+
+\cleardoublepage
+% --- Conclusion générale ---
+\cleardoublepage
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\SectionHeader{Conclusion générale}
+
+Ce stage de perfectionnement avait pour objectif principal la conception et la
+réalisation d’une application web de \textbf{gestion des réclamations} pour la
+\textbf{CIH Bank}. Nous avons cherché à répondre à la problématique posée au début du
+projet : améliorer la traçabilité, l’efficacité et la rapidité de traitement des
+réclamations clients, tout en offrant une meilleure visibilité aux agents et aux
+administrateurs.
+
+Au fil de ce travail, nous avons appliqué une démarche \textbf{Agile (Scrum)} et mis
+en œuvre une architecture \textbf{full-stack} basée sur \textbf{Spring Boot} pour le
+back-end et \textbf{React/Tailwind} pour le front-end. Les principales réalisations
+couvrent l’authentification sécurisée via \textbf{JWT}, la gestion des rôles
+(\textit{client, agent, administrateur}), l’intégration d’un \textbf{chatbot} pour
+l’assistance automatisée, ainsi que la mise en place de tableaux de bord et de
+statistiques exportables.
+
+Les résultats obtenus démontrent que la solution permet :
+\begin{itemize}
+  \item une meilleure \textbf{expérience utilisateur} grâce à une interface moderne et fluide ;
+  \item une \textbf{réduction des délais de traitement} via une assignation intelligente des réclamations ;
+  \item une \textbf{supervision centralisée} grâce aux statistiques et exports pour les administrateurs.
+\end{itemize}
+
+Cependant, certaines limites subsistent, notamment l’absence d’un module de
+\textbf{rafraîchissement automatique des jetons JWT}, l’amélioration possible des
+algorithmes de \textbf{priorisation des réclamations}, et l’intégration future de
+solutions d’\textbf{intelligence artificielle avancées} pour enrichir le chatbot.
+Ces pistes constituent des perspectives intéressantes pour l’évolution de
+l’application.
+
+
+
+\begin{thebibliography}{99}
+\bibitem{springboot-doc} Spring Boot Documentation, \url{https://spring.io/projects/spring-boot}
+\bibitem{react-doc} React Documentation, \url{https://react.dev/}
+\bibitem{uml} OMG Unified Modeling Language (UML), Version 2.5.1, \url{https://www.omg.org/spec/UML/}
+\bibitem{jwt} JSON Web Token (JWT), \url{https://jwt.io/introduction/}
+\bibitem{agile} Schwaber, K. \& Sutherland, J. (2020). The Scrum Guide.
+\end{thebibliography}
+
+% --- Page de fin ---
+\cleardoublepage
+\vspace*{\fill}
+\begin{center}
+\textit{Fin du rapport de stage — Merci pour votre lecture.}
+\end{center}
+\vspace*{\fill}
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}

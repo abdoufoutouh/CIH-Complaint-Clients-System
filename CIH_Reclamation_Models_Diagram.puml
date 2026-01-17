@@ -1,0 +1,210 @@
+@startuml CIH_Reclamation_Models_Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontStyle bold
+
+' ==========================================
+' ENUMS
+' ==========================================
+enum Role {
+    ADMIN
+    AGENT
+    CLIENT
+}
+
+enum Etat {
+    EN_ATTENTE
+    EN_COURS
+    RESOLUE
+    REFUSER
+}
+
+enum Priorite {
+    HAUTE
+    MOYENNE
+    BASSE
+}
+
+enum Categorie {
+    ProblèmedeVirement
+    CarteBancaire
+    ErreursurCompte
+    ProblémeApplicationMobile
+    Réclamation_Frais_Bancaires
+    Crédit_Prêt_Personnel
+    ChèqueetCarnetdeChèques
+    RetraitDABnonabouti
+    Opposition_ou_Contestation
+    Service_Client_Agence
+    FraudeouSuspiciondActivitéFrauduleuse
+    OuverturedeCompte
+    FermeturedeCompte
+    DocumentManquant
+    Moneycall
+    KHDEM
+}
+
+enum Disponibilite {
+    DISPONIBLE
+    OCCUPE
+}
+
+enum senderType {
+    CLIENT
+    AGENT
+}
+
+' ==========================================
+' ENTITIES (MODELS)
+' ==========================================
+class Client {
+    - Long id
+    - String nom
+    - String prenom
+    - String adresse
+    - String telephone
+    - String email
+    - String password
+    - String profile_image_url
+    - Role role
+    - String personalEmail
+    - LocalDateTime createdAt
+    - List<Reclamation> reclamations
+    - Admin admin
+    + equals(Object o) : boolean
+    + hashCode() : int
+}
+
+class Admin {
+    - Long id
+    - String nom
+    - String prenom
+    - String adresse
+    - String email
+    - String password
+    - String profile_image_url
+    - String telephone
+    - Role role
+    - List<Client> clients
+}
+
+class Agent {
+    - Long id
+    - String nom
+    - String prenom
+    - String adresse
+    - String telephone
+    - String email
+    - String password
+    - String profile_image_url
+    - Boolean mustChangePassword
+    - Role role
+    - Disponibilite disponibilite
+    - List<Client> clients
+    - Groupe groupe
+    - List<Reclamation> reclamations
+}
+
+class Groupe {
+    - Long id
+    - String nom
+    - Date date_creation
+    - List<Agent> agents
+    - List<Category> categories
+    + getCategoryCodes() : List<String>
+}
+
+class Category {
+    - Long id
+    - String code
+    - String label
+    - boolean active
+    - boolean system
+    - Groupe groupe
+}
+
+class Reclamation {
+    - Long id
+    - Etat etat
+    - Categorie categorie
+    - Priorite priorite
+    - Date date
+    - Date dateResolution
+    - String tire
+    - String description
+    - String pieceJointe
+    - String lien
+    - LocalDateTime acceptedAt
+    - Long resolvedByAgentId
+    - LocalDateTime finalizedAt
+    - String refusalMessage
+    - LocalDateTime refusedAt
+    - Client client
+    - Agent agent
+    - Chatbot chatbot
+    + getClientId() : Long
+}
+
+class Message {
+    - Long id
+    - Reclamation reclamation
+    - senderType senderType
+    - Long senderId
+    - String subject
+    - String body
+    - String attachmentUrl
+    - String attachmentFileName
+    - boolean readByAgent
+    - boolean readByClient
+    - LocalDateTime createdAt
+    - LocalDateTime updatedAt
+    + onCreate() : void
+    + onUpdate() : void
+}
+
+class Reponse {
+    - Long id
+    - Reclamation reclamation
+    - Agent agent
+    - String subject
+    - String description
+    - String attachmentUrl
+    - String attachmentFileName
+    - LocalDateTime createdAt
+    - LocalDateTime updatedAt
+    - Boolean isRead
+    + onCreate() : void
+    + onUpdate() : void
+    + isRead() : boolean
+}
+
+class Chatbot {
+    - Long id
+    - List<Reclamation> reclamations
+}
+
+class DailySubmissionCounter {
+    - Long id
+    - Long clientId
+    - LocalDate submissionDate
+    - Integer submissionCount
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+Client ||--o{ Reclamation : "submits"
+Agent ||--o{ Reclamation : "handles"
+Agent }o--|| Groupe : "belongs to"
+Groupe ||--o{ Category : "contains"
+Admin ||--o{ Client : "manages"
+Reclamation ||--o| Reponse : "has"
+Reclamation ||--o{ Message : "contains"
+Agent ||--o{ Reponse : "creates"
+Agent ||--o{ Message : "sends"
+Client ||--o{ Message : "sends"
+Chatbot ||--o{ Reclamation : "generates"
+
+@enduml
